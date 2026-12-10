@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UNICO Trip Dashboard</title>
+<meta name="claude:search" content="A phone-first trip concierge app for a week at an adults-only all-inclusive resort in the Riviera Maya. It shows a countdown, every booked dinner, a day-by-day plan, a to-do list and a copyable message to the resort host, plus every restaurant menu explained in plain English, a drink maker over 120 cocktails with Spanish order lines, a must-do checklist, a daily-updated weather forecast and day trips. Deep ocean, sea glass, sand and soft gold, like a luxury hotel app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE warm, assured private concierge; short plain sentences
+   IDEA a luxury resort concierge app: your nights, your tables, your drinks, one tap each
+   PICTURE the trip card: deep ocean at dusk, a low gold sun, the countdown set in gold
+   COLOUR sand-white ground, deep-ocean app bar, sea-glass accents, soft gold for what is booked; night sea in dark
+   TYPE Cormorant Garamond display + Jost text
+   LAYOUT sticky five-icon tab bar; one column of cards on phones, two from 860px; nothing scrolls sideways */
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f4ee,#08161d);--surf:light-dark(#ffffff,#0f232c);--sand:light-dark(#f0ebe2,#15313c);
+--ink:light-dark(#0f2733,#e8f0ef);--mut:light-dark(#5b6d75,#9db2b7);--line:light-dark(#e6e0d5,#21414d);
+--sea:light-dark(#1d6a6e,#86d2c7);--seaS:light-dark(#e3f0ee,#143a41);--gold:light-dark(#94743a,#dcbf82);--goldS:light-dark(#f5edde,#2d2a1f);
+--deep:#0c2b38;--btn:light-dark(#0f3a48,#86d2c7);--btnInk:light-dark(#ffffff,#08161d);
+--glass:light-dark(rgba(150,190,205,.18),rgba(255,255,255,.07));--edge:light-dark(#8eaebb,#a7c0c8);
+--S:light-dark(#2f7d63,#7fd4b0);--A:light-dark(#a25a26,#ecaa72);
+--sh:0 1px 2px rgba(12,43,56,.05),0 12px 30px -14px rgba(12,43,56,.22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:84px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Jost,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,h4{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:clamp(28px,4vw,38px)}h3{font-size:23px;margin-bottom:6px}
+p{margin:.35em 0}a{color:var(--sea);text-underline-offset:3px}
+button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(4vw,16px)}
+.top{background:var(--deep);color:#eef4f3}
+.topin{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:12px 8px}
+.brand b{display:block;font:600 23px/1 "Cormorant Garamond",serif;letter-spacing:.01em}
+.brand span{display:block;font-size:13px;color:#a9c3c4;margin-top:4px}
+.pill{border:1px solid rgba(217,187,124,.55);color:#e9cf96;border-radius:999px;padding:6px 13px;font-size:14px;white-space:nowrap}
+.tabs{position:sticky;top:0;z-index:10;background:var(--deep);box-shadow:0 8px 20px -12px rgba(0,0,0,.45)}
+.tabsin{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));max-width:680px;margin:0 auto;padding:4px 8px 8px;gap:4px}
+.tab{border:0;background:none;color:#a3bfc2;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0;white-space:nowrap;border-radius:14px;font:500 13px Jost,sans-serif;min-height:56px;cursor:pointer}
+.tab svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tab[aria-selected=true]{color:#e9cf96;background:rgba(255,255,255,.08)}
+main{padding:18px 0 70px}
+section>*+*{margin-top:14px}
+.sh{display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;margin-top:30px!important}
+.mut{color:var(--mut);font-size:15px}
+.lede{color:var(--mut);max-width:70ch;margin-top:6px!important}
+.note{font-size:14px;color:var(--mut);margin-top:10px!important}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:var(--sh)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:14px;align-items:start}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.hero{position:relative;overflow:hidden;border-radius:26px;background:linear-gradient(180deg,#0b2733,#124451 58%,#1b5f64);color:#f3f7f6;box-shadow:var(--sh)}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hin{position:relative;padding:22px;display:grid;gap:12px;min-height:250px;align-content:space-between}
+.cd b{display:block;font:500 clamp(58px,10vw,84px)/1 "Cormorant Garamond",serif;color:#e9cf96;margin-bottom:4px}
+html{font-feature-settings:"lnum" 1}
+.cd span{font-size:15px;color:#cfe0de}
+.hero h1{font-size:clamp(26px,4vw,36px);font-weight:500}
+.hero p{margin:4px 0 0;color:#bcd3d2;font-size:15px}
+.next{justify-self:start;border:1px solid rgba(233,207,150,.45);background:rgba(8,22,29,.5);color:#f3f7f6;border-radius:14px;padding:10px 14px;text-align:left;cursor:pointer;min-height:44px;font-size:15px}
+.next b{color:#e9cf96;font-weight:600}
+.status{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px}
+.st{display:flex;gap:10px;align-items:flex-start;background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:12px}
+.st i{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center}
+.st.ok i{background:var(--seaS);color:var(--sea)}.st.todo i{background:var(--goldS);color:var(--gold)}
+.st svg,.ic svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.st b{display:block;font-weight:600;font-size:15px;line-height:1.25}.st span{display:block;font-size:13px;color:var(--mut);margin-top:2px}
+.list{padding:6px}
+.dn{display:grid;grid-template-columns:54px minmax(0,1fr) 18px;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:16px;padding:12px 10px;cursor:pointer}
+.dn+.dn{box-shadow:0 -1px 0 var(--line)}
+.dn:hover{background:var(--sand)}.dn.now{background:var(--goldS)}.dn.past{opacity:.5}
+.dd{display:grid;place-items:center;background:var(--sand);border-radius:14px;padding:6px 0;line-height:1.1}
+.dd small{font-size:13px;color:var(--mut)}.dd b{font:600 24px/1 "Cormorant Garamond",serif}
+.dm>.l1{color:var(--ink);font-size:16px;display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap}
+.dt{font:600 24px/1 "Cormorant Garamond",serif;color:var(--gold);white-space:nowrap}
+.l1 b{font-size:17px;font-weight:600}
+.dm>span{display:block;font-size:14px;color:var(--mut)}
+.dm em{display:block;font-style:normal;font-size:14px;margin-top:3px}
+.chev svg{width:18px;height:18px;fill:none;stroke:var(--mut);stroke-width:2;stroke-linecap:round;transition:transform .2s}
+#days{display:grid;gap:10px}
+.day{padding:0}
+.day summary{list-style:none;display:grid;grid-template-columns:54px minmax(0,1fr) 18px;gap:12px;align-items:center;padding:12px 14px;cursor:pointer;min-height:64px}
+.day summary::-webkit-details-marker{display:none}
+.day[open] .chev svg{transform:rotate(90deg)}
+.ds b{display:block;font-weight:600}.ds span{display:block;font-size:14px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dbody{padding:0 14px 16px}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.slots div{background:var(--sand);border-radius:14px;padding:10px 12px}
+.slots small{font-size:13px;color:var(--mut);font-weight:600}
+.slots p{margin:2px 0 0;font-size:15px}
+.lab{display:block;font-weight:600;font-size:14px;margin:12px 0 6px}
+textarea,input[type=text],.sel{width:100%;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+textarea{resize:vertical;min-height:70px;line-height:1.4}
+.sel{appearance:none;-webkit-appearance:none;background:var(--surf) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237d8f96' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 12px center/16px no-repeat;padding-right:38px;min-height:46px;cursor:pointer}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:0;background:var(--btn);color:var(--btnInk);font-weight:500;border-radius:13px;padding:11px 18px;cursor:pointer;min-height:44px}
+.btn.alt{background:var(--surf);color:var(--ink);border:1px solid var(--line)}
+.btn.alt[aria-pressed=true]{background:var(--goldS);color:var(--gold);border-color:var(--gold)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--sand);border-radius:14px;padding:4px;gap:4px}
+.seg button{border:0;background:transparent;border-radius:11px;padding:8px 4px;font-weight:500;font-size:15px;min-height:40px;cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--surf);box-shadow:0 1px 4px rgba(12,43,56,.2);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--surf);border-radius:999px;padding:8px 14px;font-size:15px;min-height:40px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tag{font-size:13px;font-weight:500;border-radius:999px;padding:2px 10px;background:var(--sand);white-space:nowrap}
+.t-s{background:color-mix(in srgb,var(--S) 16%,transparent);color:var(--S)}
+.t-a{background:color-mix(in srgb,var(--A) 18%,transparent);color:var(--A)}
+.t-b{background:var(--goldS);color:var(--gold)}
+.t-w{background:color-mix(in srgb,#c0392b 12%,transparent);color:light-dark(#9a2f22,#f0a092)}
+.src{font-size:12px;font-weight:600;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px;white-space:nowrap}
+.src.h{background:var(--seaS);color:var(--sea)}.src.g{background:var(--goldS);color:var(--gold)}.src.r{background:var(--sand);color:var(--mut)}
+.chk{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.chk input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:#94743a}
+.chk.done span{text-decoration:line-through;color:var(--mut)}
+.bar{height:6px;border-radius:9px;background:var(--sand);overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--gold);transition:width .3s}
+.msg{white-space:pre-wrap;background:var(--sand);border-radius:14px;padding:14px;font-size:15px;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:500}
+.facts td:first-child{font-weight:600;width:38%}
+.ok{color:var(--sea);font-weight:600}.ask{color:var(--A);font-weight:600}
+.sub{max-width:520px}
+.maker{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:start}
+.ctl+.ctl{margin-top:4px}
+.two2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px}
+.flx summary{list-style:none;display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:14px;margin:14px 0 6px;cursor:pointer;min-height:40px;border-top:1px solid var(--line);padding-top:10px}
+.flx summary::-webkit-details-marker{display:none}
+.flx summary span{font-weight:400;color:var(--mut)}
+.match{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--goldS);border:0;width:100%;text-align:left;cursor:pointer;min-height:48px}
+.match b{font-weight:600}
+.res{scroll-margin-top:84px}
+.rtop{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center}
+.glassbox{aspect-ratio:200/260;border-radius:20px;background:radial-gradient(circle at 50% 80%,color-mix(in srgb,var(--gold) 22%,transparent),transparent 70%)}
+.glassbox svg{width:100%;height:100%;display:block}
+.liq{transition:transform 1s cubic-bezier(.2,.8,.2,1)}.liq.start{transform:translateY(190px)}
+.spin .dname{opacity:.5}
+.dname{font:600 clamp(28px,4vw,38px)/1.02 "Cormorant Garamond",serif}
+.where{color:var(--sea);font-weight:500;font-size:15px}
+.dots{letter-spacing:2px;color:var(--gold);white-space:nowrap}
+.order{background:var(--deep);color:#f3f7f6;border-radius:18px;padding:14px 16px;margin:14px 0 10px;border:1px solid rgba(217,187,124,.45);scroll-margin:90px}
+.order .es{font:500 21px/1.3 "Cormorant Garamond",serif}
+.order .en{color:#b9cfcd;font-size:14px;margin-top:4px}
+.order.huge{padding:26px 20px}.order.huge .es{font-size:clamp(30px,8vw,44px);line-height:1.15}.order.huge .en{font-size:17px}
+ul.rec{margin:6px 0;padding-left:20px}
+details>summary{cursor:pointer;font-weight:500;color:var(--sea);min-height:36px;padding-top:6px}
+.more{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:8px}
+.mini{border:1px solid var(--line);background:var(--surf);border-radius:14px;padding:9px 12px;text-align:left;cursor:pointer;display:flex;gap:10px;align-items:center;min-height:52px}
+.mini b{display:block;font-weight:500;font-size:15px;line-height:1.25}.mini span span{font-size:13px;color:var(--mut)}
+.sw{width:14px;height:14px;border-radius:50%;flex:none;display:inline-block;border:1px solid var(--line);vertical-align:-1px}
+.dcard{display:flex;flex-direction:column}
+.dcard .row{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.star{border:1px solid var(--line);background:var(--surf);border-radius:999px;width:44px;height:44px;cursor:pointer;font-size:18px;flex:none;color:var(--gold)}
+.star[aria-pressed=true]{background:var(--goldS);border-color:var(--gold)}
+.say{font:italic 500 19px/1.35 "Cormorant Garamond",serif;color:var(--sea);border-radius:14px;scroll-margin:90px}
+.say.huge{background:var(--deep);color:#f3f7f6;font-size:clamp(28px,7vw,38px);padding:18px;font-style:normal}
+.libbar{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:8px}
+.person{border-radius:22px;padding:20px;border:1px solid var(--line);background:var(--surf);box-shadow:var(--sh)}
+.person h2{display:flex;align-items:center;gap:10px}
+.person h2 i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.person ul{padding-left:20px;margin:6px 0}
+.pick{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:var(--sand);border:0;border-radius:12px;padding:10px 14px;margin:6px 0;cursor:pointer;min-height:44px}
+.rps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px}
+.rp{border:1px solid var(--line);background:var(--surf);border-radius:16px;padding:10px 12px;cursor:pointer;text-align:left;min-height:58px;position:relative}
+.rp b{display:block;font-weight:600;font-size:15px;line-height:1.25}.rp span{display:block;font-size:13px;color:var(--mut)}
+.rp.bk span{color:var(--gold);font-weight:500}
+.rp[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rp[aria-pressed=true] span{color:inherit;opacity:.85}
+.rhead{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px}
+.picks3{display:grid;gap:8px;align-content:start}
+.pk{border-radius:16px;padding:11px 13px;background:var(--sand);font-size:15px}
+.secttl{font:600 24px "Cormorant Garamond",serif;margin:24px 0 10px!important;display:flex;align-items:center;gap:12px}
+.secttl::after{content:"";flex:1;height:1px;background:var(--line)}
+.dish{display:grid;grid-template-columns:46px minmax(0,1fr);gap:12px;background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:14px}
+.ico{width:46px;height:46px;border-radius:50%;background:var(--seaS);color:var(--gold);display:grid;place-items:center}
+.ico svg{width:26px;height:26px}
+.dish h4{font-size:21px;line-height:1.15}
+.dish p{margin:4px 0 8px;font-size:15px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.sm{border:1px solid var(--line);background:transparent;border-radius:10px;padding:6px 12px;font-size:14px;cursor:pointer;min-height:40px;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center}
+.sm[aria-pressed=true]{background:var(--goldS);border-color:var(--gold);color:var(--gold);font-weight:600}
+.steak summary{font:600 22px/1.2 "Cormorant Garamond",serif;color:var(--ink)}.steak summary .mut{display:block;font:15px/1.4 Jost,sans-serif;margin-top:2px}
+.ladder{display:grid;gap:10px;margin-top:12px}
+.rung{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;border-top:1px solid var(--line);padding-top:12px}
+.rung .no{font:500 38px/1 "Cormorant Garamond",serif;color:var(--gold)}
+.rung h4{font-size:21px}
+.tray{position:sticky;bottom:12px;z-index:5;background:var(--deep);color:#f3f7f6;border-radius:18px;padding:12px 14px;display:grid;gap:10px;border:1px solid rgba(217,187,124,.45);box-shadow:0 12px 30px rgba(0,0,0,.25);max-height:70vh;overflow:auto}
+.tl b{display:block}.tl span{font-size:14px;color:#b9cfcd}
+.tbig{font:500 clamp(26px,7vw,38px)/1.2 "Cormorant Garamond",serif}
+.tray .btn{background:#e9cf96;color:#0c2b38}.tray .btn.alt{background:transparent;color:#f3f7f6;border-color:rgba(255,255,255,.3)}
+.ring{display:flex;gap:16px;align-items:center}
+.ring svg{width:76px;height:76px;flex:none}
+.mcard{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start;cursor:pointer}
+.mcard input{width:24px;height:24px;margin-top:4px;accent-color:#94743a}
+.mcard.done h3{text-decoration:line-through;color:var(--mut)}
+.tips{list-style:none;padding:0;margin:0}
+.tips li{padding:11px 0;border-top:1px solid var(--line);font-size:15px}.tips li:first-child{border-top:0}
+.trip h3{font-size:24px}
+.trip dl{display:grid;grid-template-columns:96px minmax(0,1fr);gap:4px 10px;margin:10px 0 0;font-size:15px}
+.trip dt{color:var(--mut)}.trip dd{margin:0}
+.foot{color:var(--mut);font-size:14px;margin-top:34px!important;border-top:1px solid var(--line);padding-top:14px}
+.wxdays{display:grid;gap:10px}
+.wx{display:grid;grid-template-columns:54px 44px minmax(0,1fr) auto;gap:10px 12px;align-items:center;padding:14px}
+.wx.now{border-color:var(--gold);background:var(--goldS)}.wx.past{opacity:.55}
+.wxi svg{width:44px;height:44px;display:block}
+.wxc b{display:block;font-weight:600;font-size:16px;line-height:1.25}
+.wxc>span{display:block;font-size:14px;color:var(--mut)}
+.wxt{text-align:right;white-space:nowrap}
+.wxt b{display:block;font:600 28px/1 "Cormorant Garamond",serif}.wxt span{display:block;font-size:15px;color:var(--mut);margin-top:2px}
+.rainbar{height:5px;border-radius:9px;background:var(--sand);margin-top:7px;overflow:hidden}.rainbar i{display:block;height:100%;background:var(--sea)}
+.wxd{grid-column:1/-1;font-size:14px;color:var(--mut);margin-top:-4px}.wxd .rainbar{margin:0 0 6px}
+.wxtip{grid-column:1/-1;font-size:14px;background:var(--sand);border-radius:12px;padding:9px 12px}
+.wxsum{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px}
+.wxsum div{background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:12px 14px;box-shadow:var(--sh)}
+.wxsum small{display:block;font-size:13px;color:var(--mut)}.wxsum b{display:block;font:600 27px/1.15 "Cormorant Garamond",serif}
+#unit{width:112px}
+@media (max-width:420px){.wx{grid-template-columns:44px 34px minmax(0,1fr) auto;gap:9px;padding:12px}.wxi svg{width:34px;height:34px}.tabsin{gap:2px;padding-inline:4px}.tab{font-size:13px}}
+@media (prefers-reduced-motion:reduce){.liq,.bar i,.chev svg{transition:none}}
+@media (max-width:860px){.maker,.rhead{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:700px){.slots{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){
+ .card{padding:16px;border-radius:20px}
+ .hin{padding:18px;min-height:230px}
+ .libbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.libbar input{grid-column:1/-1}
+ .two2{grid-template-columns:minmax(0,1fr)}
+ .rtop{grid-template-columns:96px minmax(0,1fr);gap:12px}
+ .facts td:first-child{width:auto}
+ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mut);font-size:13px}
+ .trip dl{grid-template-columns:84px minmax(0,1fr)}
+}
+@media (max-width:380px){.tab{font-size:13px;padding-inline:0}.rtop{grid-template-columns:80px minmax(0,1fr)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top"><div class="wrap topin"><div class="brand"><b>UNICO 20°87°</b><span>Riviera Maya · Dec 15–22</span></div><div class="pill" id="pill"></div></div></header>
+<nav class="tabs" id="tabs" aria-label="Sections"></nav>
+<main class="wrap" id="app">
+
+<section id="v-trip">
+ <div class="hero" id="hero"></div>
+ <div class="status" id="status"></div>
+ <div class="sh"><h2>Your dinners</h2><span class="mut">All 7 nights booked for two</span></div>
+ <div class="card list" id="dinners"></div>
+ <p class="note">Arrive 10 minutes early; tables are held for 10 minutes. The dress code is formal-casual: sleeved shirts and closed shoes, no swimwear. To change a booking, reply to the pre-arrival email, because the booking site can’t change or cancel. Tap a dinner to see its menu.</p>
+ <div class="sh"><h2>Day by day</h2><span class="mut">Tap a day. Your notes save on this device.</span></div>
+ <div id="days"></div>
+ <div class="cols" style="margin-top:30px">
+  <div class="card" id="check"></div>
+  <div class="card"><h3>Message your Local Host</h3><p class="mut">Tick what you need, then paste it into WhatsApp on day one.</p><div id="req"></div><div class="msg" id="msg"></div><div class="btns"><button class="btn" id="mcopy">Copy message</button><span class="mut" id="mstat" role="status"></span></div></div>
+ </div>
+ <div class="card"><h3>Practical details</h3><table class="facts"><tbody id="facts"></tbody></table></div>
+</section>
+
+<section id="v-weather" hidden>
+ <div class="sh" style="margin-top:6px!important"><h2>Weather on the coast</h2><div class="seg" id="unit" role="group" aria-label="Units"></div></div>
+ <p class="mut" id="wxup"></p>
+ <div class="wxsum" id="wxsum"></div>
+ <div class="wxdays" id="wxdays"></div>
+ <div class="card"><h3>What December is usually like</h3><ul class="tips" id="wxclim"></ul></div>
+ <p class="note" id="wxnote">Forecasts more than a few days out change a lot; this one refreshes every morning. For hour-by-hour detail, open <a href="https://www.theweathernetwork.com/en/city/mx/quintana-roo/akumal/14-days" target="_blank" rel="noopener">the live forecast ↗</a>.</p>
+</section>
+
+<section id="v-eat" hidden>
+ <div class="sh" style="margin-top:6px!important"><h2>Every menu, in plain English</h2></div>
+ <p class="lede">Every dish on all 8 menus, explained simply, with your picks marked. Tap <b>Photos</b> to see what a dish looks like, and <b>Add</b> to build an order to show the waiter.</p>
+ <div class="rps" id="rpills" role="group" aria-label="Restaurant"></div>
+ <details class="card steak"><summary>Where’s the best steak? <span class="mut">The rib eye at the 20°87° Grill</span></summary><div class="ladder" id="steak"></div></details>
+ <div id="rbody"></div>
+ <div class="tray" id="tray" hidden></div>
+</section>
+
+<section id="v-drinks" hidden>
+ <div class="sh" style="margin-top:6px!important"><h2>Drinks</h2><span class="mut">124 drinks, each with the Spanish to order it</span></div>
+ <div class="seg sub" id="dsub"></div>
+ <div id="d-maker">
+  <div class="maker">
+   <div class="card">
+    <div class="ctl"><span class="lab" style="margin-top:0">Who’s drinking</span><div class="seg" id="c-who"></div></div>
+    <div class="ctl"><span class="lab">How are you feeling?</span><div class="chips" id="c-mood"></div></div>
+    <div class="two2"><div class="ctl"><span class="lab">How strong</span><div class="seg" id="c-str"></div></div><div class="ctl"><span class="lab">How sweet</span><div class="seg" id="c-sw"></div></div></div>
+    <div class="ctl"><label class="lab" for="c-sp">Spirit</label><select class="sel" id="c-sp"></select></div>
+    <details class="flx"><summary>Flavours <span id="flc"></span></summary><div class="chips" id="c-fl"></div></details>
+    <button class="match" id="match"></button>
+    <div class="btns" style="margin-top:10px"><button class="btn" id="spin">Surprise me</button><button class="btn alt" id="reset">Reset</button></div>
+   </div>
+   <div class="card res" id="res">
+    <div class="rtop"><div class="glassbox" id="glass" role="img" aria-label="Glass of the chosen drink"></div><div id="dhead"></div></div>
+    <div id="dbody"></div>
+   </div>
+  </div>
+ </div>
+ <div id="d-picks" hidden><div class="cols" id="people"></div><div class="card" id="both" style="margin-top:14px"></div></div>
+ <div id="d-lib" hidden>
+  <div class="libbar"><input type="text" id="q" placeholder="Search: tamarind, coconut, coffee…" aria-label="Search drinks"><select class="sel" id="lf" aria-label="Filter drinks"></select><select class="sel" id="sort" aria-label="Sort drinks"><option value="n">A to Z</option><option value="kc">Lightest first</option><option value="sw">Least sweet</option><option value="sw2">Sweetest</option></select></div>
+  <p class="mut" id="lcount" style="margin:12px 0"></p>
+  <div class="grid" id="lib"></div>
+  <p class="note">Calories are rough estimates. <span class="src h">Hotel menu</span> is printed by UNICO, <span class="src g">Guests rave</span> comes from reviews, <span class="src r">Classic</span> is a standard recipe any good bartender can make.</p>
+ </div>
+</section>
+
+<section id="v-must" hidden>
+ <div class="sh" style="margin-top:6px!important"><h2>Do not miss</h2></div>
+ <p class="lede">The moments guests and the hotel say make the week. Tick them off as you go.</p>
+ <div class="card ring" id="mring"></div>
+ <div class="seg" id="mf"></div>
+ <div class="grid" id="miss"></div>
+</section>
+
+<section id="v-guide" hidden>
+ <div class="sh" style="margin-top:6px!important"><h2>Insider guide</h2></div>
+ <p class="lede">What the hotel says, plus what guests and recent reviews say is worth knowing. Each tip shows its source. Facebook groups are private, so guest tips come from public reviews and travel guides.</p>
+ <div class="cols"><div class="card"><h3>Know before you go</h3><ul class="tips" id="tips1"></ul></div><div class="card"><h3>At the resort</h3><ul class="tips" id="tips2"></ul></div></div>
+ <div class="card"><h3>Shows and activities</h3><p class="mut">“Check the app” means the hotel hasn’t published a time. Ask your Local Host for this week’s schedule.</p><table class="stack"><thead><tr><th>What</th><th>Where</th><th>When</th><th>Cost</th><th>Status</th></tr></thead><tbody id="ev"></tbody></table></div>
+ <div class="sh"><h2>Day trips and hidden gems</h2></div>
+ <p class="lede">Off-resort trips cost extra and can’t go on resort credit. Taxis wait at the lobby; agree the fare first. Bring pesos for entry fees and use no sunscreen in cenotes.</p>
+ <div class="grid" id="trips"></div>
+ <div class="card"><h3>Handy links</h3><ul id="links"></ul></div>
+ <details class="card"><summary>Sources (checked Dec 5–10, 2026)</summary><ul id="src"></ul></details>
+</section>
+<p class="foot">Bookings come from your confirmation emails (Dec 10). Hours, prices and menus come from the hotel’s pages and menu PDFs (July–October 2026). Calories are estimates. Ticks, notes, saved drinks and orders stay on this device only.</p>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const load=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const has=(s,w)=>(' '+s+' ').includes(' '+w+' ');
+const T0=new Date(),TODAY=new Date(T0.getFullYear(),T0.getMonth(),T0.getDate()),START=new Date(2026,11,15);
+const DI=Math.round((TODAY-START)/864e5);
+const press=(box,v)=>$$(box+' [data-v]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===String(v))));
+const opt=([v,l])=>`<button type="button" data-v="${v}">${l}</button>`;
+const chip=([v,l])=>`<button type="button" class="chip" data-v="${v}">${l}</button>`;
+async function copy(text,stat){try{await navigator.clipboard.writeText(text);stat.textContent='Copied.'}catch(e){stat.textContent='Copy was blocked here. Press and hold the text to copy it.'}}
+const CHEV='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+const OK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const WAIT='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 8.5V12l2.5 1.5"/></svg>';
+
+/* DRINKS: id|name|base|cats|who|sweet0-3|strength0-2|kcal|flavours|moods|glass|col1|col2|garnish|src|where|recipe;steps|note|spanish|english */
+const RAW=`mmseca|Mezcal Margarita, dry|mezcal|mezcal|sb|1|2|180|mez cit|party romance beach|rocks|#e9efb0|#c9d77a|salt lime|twist|Any bar|2 oz mezcal;1 oz fresh lime;½ oz Cointreau;No agave syrup, salt rim, big ice|Sunny's house order. Want it softer? Add “un toque de agave”.|Margarita de mezcal, sin jarabe, con limón fresco y escarchado de sal.|Mezcal margarita, no syrup, fresh lime, salt rim.
+mmtam|Spicy Tamarind Mezcal Margarita|mezcal|mezcal tamarind spicy|ab|2|2|240|tam mez spice cit sweet|spicy party beach|rocks|#b8743e|#7a3e17|tajin chile|twist|Bar Balam or a pool bar|1½ oz mezcal;1 oz tamarind pulp or concentrate;¾ oz lime, ½ oz Cointreau;Chamoy and Tajín rim, a jalapeño slice|Aamir's pick. Sunny's lighter version is the Tamarind Mezcal Soda.|Margarita de mezcal con tamarindo, enchilada: escarchado de chamoy y Tajín, con una rodaja de jalapeño.|Mezcal margarita with tamarind, spicy: chamoy and Tajín rim, jalapeño slice.
+gmez|Green Mezcalita|mezcal|mezcal light|s|0|1|120|green mez cit herb|light thirst beach|highball|#d9f0b8|#9fd07a|cuke mint|twist|Bar Balam|1 oz mezcal;Muddled cucumber and a few mint leaves;¾ oz lime;Top with mineral water|Green, low sugar and light. Add a jalapeño slice for heat.|Mezcalita de pepino con menta: un solo shot de mezcal, limón y agua mineral, sin jarabe.|Cucumber-mint mezcalita: one shot, lime, sparkling water, no syrup.
+tamsoda|Tamarind Mezcal Soda|mezcal|mezcal tamarind light|s|1|1|140|tam mez cit|light thirst beach spicy|highball|#d0a070|#9a5d2c|tajin lime|twist|Any bar|1 oz mezcal;1 oz tamarind water or pulp;½ oz lime;Top with mineral water, Tajín rim|Bar tamarind syrup is sweet: ask for “pulpa” and “poca azúcar”.|Un shot de mezcal con agua de tamarindo y agua mineral, limón, escarchado de Tajín. Poca azúcar, por favor.|One shot of mezcal, tamarind water and soda, lime, Tajín rim. Low sugar please.
+cukejal|Cucumber-Jalapeño Mezcalita|mezcal|mezcal spicy light|sb|1|2|170|green mez spice cit|spicy beach party|rocks|#cfeaa8|#8cc45e|cuke chile|twist|Bar Balam|1½ oz mezcal;Muddled cucumber and 2 jalapeño slices;1 oz lime, ¼ oz agave;Tajín rim|Fresh, green and spicy without being sweet.|Mezcalita de pepino con jalapeño, poco agave, escarchado de Tajín.|Cucumber-jalapeño mezcalita, little agave, Tajín rim.
+mezton|Mezcal Tonic, half pour|mezcal|mezcal light|s|1|1|110|mez herb bitter|light romance thirst|highball|#eef3f6|#d6e3ea|orange|twist|Any bar|1 oz mezcal;Half tonic, half mineral water;Orange slice, big ice|Bitter-fresh and low in sugar.|Un mezcal tonic con un solo shot, mitad tónica y mitad agua mineral, con naranja.|Mezcal tonic, one shot, half tonic and half soda, orange slice.
+mezjam|Hibiscus Mezcalita|mezcal|mezcal light|s|1|1|140|berry mez cit|light romance thirst|rocks|#c2244b|#7e0f2e|lime|twist|Any bar|1 oz mezcal;2 oz agua de jamaica (hibiscus), lightly sweet;½ oz lime;Splash of mineral water|Tart, ruby red and low in sugar.|Mezcal con agua de jamaica poco dulce, limón y agua mineral.|Mezcal with lightly sweet hibiscus water, lime and soda.
+naked|Naked & Famous|mezcal|mezcal|sb|2|2|190|mez cit bitter|party romance|coupe|#ffb347|#f08a24|lime|classic|Bar Balam|¾ oz mezcal;¾ oz Aperol;¾ oz yellow Chartreuse;¾ oz lime, shaken|Smoky, bittersweet and glowing orange. A modern bartender favourite.|Un Naked and Famous: mezcal, Aperol, Chartreuse amarillo y limón.|Naked & Famous: mezcal, Aperol, yellow Chartreuse and lime.
+mezmule|Mezcal Mule|mezcal|mezcal|sb|1|1|170|mez cit spice|thirst beach|mug|#f1e2a6|#d6bd62|lime mint|classic|Any bar|1½ oz mezcal;½ oz lime;Ginger beer;Cucumber slice|A smoky Moscow Mule.|Un mule de mezcal con ginger beer y limón.|Mezcal mule with ginger beer and lime.
+mezpal|Mezcal Paloma|mezcal|mezcal light|sb|1|1|160|mez cit|beach thirst|highball|#ffc9b8|#f0907a|salt lime|classic|Pool bars|1½ oz mezcal;2 oz fresh grapefruit juice;½ oz lime;Mineral water, salt rim|The paloma's smoky cousin.|Paloma con mezcal, jugo de toronja natural y agua mineral, con sal.|Paloma with mezcal, fresh grapefruit and soda, salt rim.
+negroni|Mezcal Negroni|mezcal|mezcal|sb|1|2|200|mez bitter|romance after|rocks|#d8402d|#8e1f18|orange|classic|Bar Balam|1 oz mezcal;1 oz Campari;1 oz sweet vermouth;Stirred, orange peel|Bitter, not sweet: a good pre-dinner drink.|Negroni con mezcal, revuelto, con cáscara de naranja.|Negroni with mezcal, stirred, orange peel.
+oaxof|Oaxaca Old Fashioned|mezcal|mezcal|sb|1|2|170|mez sweet|romance after|rocks|#d7924a|#9b5a22|orange|classic|Bar Balam|1½ oz reposado tequila;½ oz mezcal;1 bar spoon agave;2 dashes bitters, orange peel, one big cube|A modern classic built on Mexican spirits.|Un Oaxaca Old Fashioned, solo una cucharita de agave, con cáscara de naranja.|Oaxaca Old Fashioned, one bar spoon of agave, orange peel.
+mezneat|Mezcal neat with orange|mezcal|mezcal hidden|sb|0|2|100|mez|romance after|cup2|#f4ead2|#e6d6a8|orange|classic|Bar Balam|1½ oz mezcal, neat;Orange slices on the side;Sal de gusano (worm salt) for the orange|How it's drunk in Oaxaca: sip, then bite the salted orange.|Un mezcal derecho con gajos de naranja y sal de gusano, por favor.|A neat mezcal with orange slices and worm salt, please.
+pastor|Al Pastor Margarita|mezcal|mezcal tropical spicy|ab|2|2|210|pine mez spice cit|spicy party beach|rocks|#ffd34d|#f09a24|tajin pine chile|twist|Bar Balam|2 oz mezcal or tequila;1½ oz fresh or roasted pineapple;¾ oz lime, ¼ oz agave;Tajín rim, chile slice|Named after pineapple-topped al pastor tacos (no meat in it). Sweet, smoky and spicy.|Margarita de mezcal con piña natural y chile, escarchado de Tajín.|Mezcal margarita with fresh pineapple and chile, Tajín rim.
+pinamez|Pineapple Mezcal Highball|mezcal|mezcal light tropical|sa|1|1|130|pine mez cit|light beach thirst|highball|#fff0a8|#f0cc54|pine|twist|Any bar|1 oz mezcal;1 oz fresh pineapple juice;½ oz lime;Top with mineral water|A guest loved mezcal and pineapple here. Lighter than a margarita.|Un shot de mezcal con jugo de piña natural, limón y agua mineral, sin jarabe.|One shot of mezcal, fresh pineapple, lime, soda, no syrup.
+mezmango|Mango-Chile Mezcalita|mezcal|mezcal tropical spicy|a|3|2|260|fruit mez spice sweet|beach spicy party|rocks|#ffc845|#f09a1a|tajin chile|twist|Pool bars|1½ oz mezcal;2 oz mango purée;¾ oz lime;Chamoy and Tajín rim|A grown-up mangonada: sweet heat.|Mezcalita de mango con chamoy y Tajín.|Mango mezcalita with chamoy and Tajín.
+mezmara|Passion Fruit Mezcalita|mezcal|mezcal tropical|ab|2|2|210|fruit mez cit|beach party|coupe|#ffd84a|#f2b01e|lime|twist|Any bar|1½ oz mezcal;1 oz passion fruit pulp;¾ oz lime, ½ oz agave|Tart and tropical. Ask for “maracuyá natural”.|Mezcalita de maracuyá natural, por favor.|Passion fruit mezcalita with fresh fruit, please.
+mezmart|Oaxacan Espresso Martini|mezcal|coffee mezcal|ab|2|2|220|cof mez|after pick romance|martini|#5b3420|#24120a|coffee|twist|Bar Balam|1 oz mezcal, ½ oz vodka;½ oz coffee liqueur;1 oz fresh espresso;Shaken hard|Aamir's espresso martini meets your shared mezcal.|Un espresso martini con mezcal en vez de vodka.|An espresso martini with mezcal instead of vodka.
+marg|Classic Margarita|tequila|classic|b|2|2|200|cit|party beach|rocks|#eef2b8|#cfd987|salt lime|classic|Any bar|2 oz tequila blanco;1 oz lime;¾ oz Cointreau;Salt rim|Say “con limón fresco” for the real thing, not mix.|Una margarita en las rocas, con limón fresco y sal.|A margarita on the rocks, fresh lime, salt.
+tommys|Tommy's Margarita|tequila|classic light|s|1|2|170|cit|party beach|rocks|#f1f4c4|#d7df90|salt lime|classic|Any bar|2 oz tequila blanco;1 oz lime;½ oz agave syrup|No orange liqueur, so it's cleaner and less sweet.|Margarita estilo Tommy's: tequila, limón y solo un poco de agave.|Tommy's margarita: tequila, lime, a little agave.
+skinny|Skinny Margarita|tequila|light|s|0|1|120|cit|light beach thirst|rocks|#f4f8d8|#e1eab0|salt lime|classic|Any bar|1½ oz tequila blanco;1 oz lime;Splash of orange juice and mineral water;No syrup|About half the calories of a standard margarita.|Margarita skinny: tequila, limón, un chorrito de naranja y agua mineral, sin jarabe.|Skinny margarita: tequila, lime, splash of orange and soda, no syrup.
+spmarg|Spicy Margarita|tequila|spicy|ab|2|2|200|cit spice|spicy party|rocks|#e3f0a6|#b4cf5e|tajin chile|classic|Any bar|2 oz tequila blanco;3 jalapeño slices, muddled;1 oz lime, ½ oz agave;Tajín rim|Want more heat? Ask “con serrano”.|Una margarita picante con jalapeño y escarchado de Tajín.|Spicy margarita with jalapeño and a Tajín rim.
+tammarg|Tamarind Margarita|tequila|tamarind|ab|2|2|230|tam cit sweet|party beach spicy|rocks|#b97a46|#7d4420|tajin|classic|Pool bars|1½ oz tequila;1½ oz tamarind pulp;¾ oz lime, ½ oz Cointreau;Chamoy and Tajín rim|Mexican candy-shop flavour in a glass.|Margarita de tamarindo con chamoy y Tajín.|Tamarind margarita with chamoy and Tajín.
+watermarg|Watermelon Margarita|tequila|tropical|ab|2|2|190|fruit cit|beach thirst party|rocks|#ff8a8a|#e8505b|salt lime|guests|20°87° at lunch|1½ oz tequila;2 oz fresh watermelon juice;¾ oz lime, ¼ oz agave;Salt or Tajín rim|A guest favourite with lunch at 20°87°.|Una margarita de sandía, por favor.|A watermelon margarita, please.
+mangomarg|Frozen Mango Margarita|tequila|tropical|a|3|2|300|fruit sweet cit|beach party|hurricane|#ffcf4d|#f5a623|tajin lime|classic|Pool bars|1½ oz tequila;Mango, lime and a little Cointreau;Blended with ice;Optional chamoy swirl|Frozen drinks carry the most sugar: Aamir territory.|Una margarita de mango frappé, con chamoy si tiene.|A frozen mango margarita, with chamoy if they have it.
+maramarg|Passion Fruit Margarita|tequila|tropical|ab|2|2|220|fruit cit|beach party|coupe|#ffd54f|#f0b21e|lime|classic|Any bar|1½ oz tequila;1 oz passion fruit pulp;¾ oz lime, ½ oz Cointreau|Tart, golden and very tropical.|Margarita de maracuyá natural, por favor.|Passion fruit margarita with fresh fruit, please.
+cocomarg|Coconut Margarita|tequila|tropical|a|3|2|280|coco sweet cit|beach|coupe|#fbf6ea|#efe2c6|lime|classic|Pool bars|1½ oz tequila;1 oz cream of coconut;1 oz lime;Toasted coconut rim if they have it|A piña colada and a margarita had a baby.|Una margarita de coco, por favor.|A coconut margarita, please.
+paloma|Paloma seca|tequila|light|sb|1|1|150|cit|beach thirst party|highball|#ffd1c4|#f39b8a|salt lime|classic|Pool bars|1½ oz tequila blanco;2 oz fresh grapefruit juice;½ oz lime;Top with mineral water, pinch of salt|Mexico's favourite tequila drink. Grapefruit soda doubles the sugar.|Paloma con jugo de toronja natural y agua mineral, no refresco, con sal.|Paloma with fresh grapefruit and soda water, not grapefruit soda, salt.
+ranch|Ranch Water|tequila|light|sb|0|1|110|cit|thirst beach light|highball|#f2f6e0|#d8e8b0|lime salt|classic|Any bar or pool bar|1½ oz tequila blanco;1 oz fresh lime;Top with mineral water;Salt rim|One of the lowest-sugar cocktails you can order.|Tequila blanco con mucho limón fresco y agua mineral, escarchado de sal, sin jarabe.|Blanco tequila, lots of fresh lime, soda water, salt rim, no syrup.
+batanga|Batanga|tequila|hidden|a|2|1|180|cit sweet|party thirst|highball|#7a3d22|#3a1a0c|salt lime|classic|Any bar|1½ oz tequila blanco;½ oz lime;Mexican Coca-Cola;Salt rim|From La Capilla bar in the town of Tequila, stirred with a knife.|Una Batanga: tequila, limón y Coca-Cola, con sal.|A Batanga: tequila, lime and Coke, salt rim.
+charro|Charro Negro|tequila|hidden|a|2|1|170|cit sweet|party thirst|highball|#4a2516|#1e0d06|lime|classic|Any bar|1½ oz tequila;Cola;Juice of half a lime;Pinch of salt|The darker cousin of the Batanga.|Un charro negro: tequila con Coca-Cola y limón.|Charro Negro: tequila, cola and lime.
+vampiro|Vampiro|tequila|hidden spicy|ab|2|1|190|spice cit|spicy party|highball|#c8303a|#7a1018|tajin lime|classic|Any bar|1½ oz tequila;2 oz sangrita (orange, lime, chile, tomato);Top with grapefruit soda;Chile-salt rim|Blood-red, savoury and spicy, from Jalisco.|Un Vampiro: tequila con sangrita, refresco de toronja y limón, escarchado de chile.|A Vampiro: tequila, sangrita, grapefruit soda, lime, chile rim.
+cantarito|Cantarito|tequila|hidden|b|2|1|200|cit fruit|thirst beach party|clay|#ffb15a|#f07a2a|salt lime|classic|Any bar|2 oz tequila;Orange, grapefruit and lime juice;Top with grapefruit soda;Salt rim, clay cup if they have one|A roadside favourite from Jalisco, served in clay.|Un cantarito: tequila con jugos de naranja, toronja y limón, y refresco de toronja.|A cantarito: tequila, orange, grapefruit and lime, grapefruit soda.
+cazuela|Cazuela to share|tequila|hidden tropical|ab|2|1|230|cit fruit|party beach|clay|#ffbb66|#ee7d2c|orange lime|classic|Ask any bar|2 oz tequila each;Orange, grapefruit and lime chunks;Grapefruit soda, pinch of salt;Big clay bowl, two straws|A Jalisco party drink in a big bowl, made to share.|¿Nos prepara una cazuela para compartir?|Could you make us a cazuela to share?
+sangrita|Tequila with sangrita|tequila|hidden|sb|1|2|150|spice cit|after romance|cup2|#e8e0c8|#d4c69a|lime|classic|Bar Balam|1½ oz reposado tequila, neat;Side shot of sangrita (orange, lime, chile);Sip one, then the other|How tequila is sipped in Jalisco.|Un tequila reposado derecho con su sangrita.|A neat reposado with sangrita on the side.
+sunrise|Tequila Sunrise|tequila|tropical|a|3|1|220|fruit sweet|beach party brunch|highball|#ffb347|#e0442b|orange cherry|classic|Pool bars|1½ oz tequila;4 oz orange juice;½ oz grenadine, poured last|Sweet, sunny and very photogenic.|Un tequila sunrise, por favor.|A tequila sunrise, please.
+diablo|El Diablo|tequila|spicy hidden|ab|2|1|190|berry spice cit|spicy party|highball|#a8324f|#5e0f26|lime|classic|Any bar|1½ oz reposado tequila;½ oz crème de cassis;½ oz lime;Top with ginger beer|Blackcurrant and ginger: fruity with a kick.|Un Diablo: tequila, crema de cassis, limón y ginger beer.|El Diablo: tequila, cassis, lime and ginger beer.
+midori|Midori Margarita|tequila|hotel tropical|a|3|2|230|sweet cit fruit|party beach|coupe|#a9f07a|#5bc24a|salt lime|guests|Pool bars|1½ oz tequila;1 oz Midori melon liqueur;¾ oz lime;Salt rim|A guest's favourite at UNICO. Bright green and sweet.|Una margarita de Midori, por favor.|A Midori margarita, please.
+colada|Piña Colada|rum|tropical|a|3|2|450|pine coco sweet|beach party|coconut|#fff7df|#f4e1a8|pine cherry|classic|Pool bars|2 oz white rum;3 oz pineapple juice;1½ oz cream of coconut;Blended with ice|Ask for it “en un coco” if they have fresh coconuts.|Una piña colada con piña natural, por favor.|A piña colada with fresh pineapple, please.
+painkiller|Painkiller|rum|tropical|a|3|2|350|pine coco sweet|beach party|highball|#ffe9b0|#f3c55e|pine nutmeg|classic|Pool bars or Palmera|2 oz dark rum;4 oz pineapple juice;1 oz orange juice;1 oz cream of coconut, nutmeg on top|British Virgin Islands classic: Caribbean through and through.|Un Painkiller: ron oscuro, jugo de piña, jugo de naranja, crema de coco y nuez moscada.|A Painkiller: dark rum, pineapple, orange, cream of coconut, nutmeg.
+jungle|Jungle Bird|rum|tropical|ab|2|2|220|pine bitter|beach romance party|rocks|#ff8a5c|#c4442a|pine|classic|Palmera or Bar Balam|1½ oz dark rum;¾ oz Campari;1½ oz pineapple juice;½ oz lime, ½ oz demerara syrup|The bridge drink: pineapple for Aamir, a bitter edge for Sunny.|Un Jungle Bird: ron oscuro, Campari, jugo de piña y limón.|A Jungle Bird: dark rum, Campari, pineapple and lime.
+maitai|Mai Tai|rum|tropical|a|2|2|260|fruit cit sweet|beach romance|rocks|#f2a54a|#b8621c|mint lime|classic|Palmera Lounge|1 oz aged rum, 1 oz dark rum;¾ oz lime;½ oz orange curaçao;½ oz orgeat (almond syrup)|Trader Vic's 1944 classic: rum, lime and almond.|Un Mai Tai con ron añejo, por favor.|A Mai Tai with aged rum, please.
+punch|Caribbean Rum Punch|rum|tropical|a|3|2|250|fruit pine sweet|beach party|hurricane|#ff8a5c|#d9462b|orange cherry|classic|Pool bars|1 oz dark rum, 1 oz white rum;2 oz pineapple, 2 oz orange juice;½ oz lime;Splash of grenadine|“One of sour, two of sweet, three of strong, four of weak.”|Un ponche de ron caribeño, por favor.|A Caribbean rum punch, please.
+hurricane|Hurricane|rum|tropical|a|3|2|300|fruit sweet|party beach|hurricane|#ff6b4a|#c42f1f|orange cherry|classic|Pool bars|2 oz dark rum;2 oz passion fruit;1 oz orange, ½ oz lime;½ oz grenadine|New Orleans party drink in a tall curvy glass.|Un Hurricane: ron oscuro, maracuyá, naranja y granadina.|A Hurricane: dark rum, passion fruit, orange and grenadine.
+bahama|Bahama Mama|rum|tropical|a|3|2|280|coco pine sweet|beach party|hurricane|#ffa94d|#e2651f|pine cherry|classic|Pool bars|1 oz dark rum, 1 oz coconut rum;½ oz coffee liqueur;Pineapple and orange juice;Splash of grenadine|Coconut, pineapple and a whisper of coffee.|Una Bahama Mama, por favor.|A Bahama Mama, please.
+bluehaw|Blue Hawaiian|rum|tropical|a|3|2|290|pine coco sweet|beach party|hurricane|#4fc3f7|#0277bd|pine cherry|classic|Pool bars|1 oz white rum;½ oz blue curaçao;2 oz pineapple juice;1 oz cream of coconut|Ocean blue and sweet. Great in photos.|Un Blue Hawaiian, por favor.|A Blue Hawaiian, please.
+miami|Miami Vice|rum|tropical|a|3|2|400|pine coco berry sweet|beach party|hurricane|#ff5d73|#fff2cf|pine cherry|classic|Pool bars|Half strawberry daiquiri;Half piña colada;Poured together in one glass|Two frozen drinks in one. The sweetest drink here.|Un Miami Vice: mitad piña colada, mitad daiquiri de fresa.|A Miami Vice: half piña colada, half strawberry daiquiri.
+cocoloco|Coco Loco|rum|tropical hidden|a|2|2|260|coco sweet|beach|coconut|#fff7df|#f0e2bd|pine|classic|Pool bars|A fresh coconut, opened;1 oz rum and 1 oz tequila;Coconut water and a little cream of coconut|A Mexican beach classic from Acapulco, served in the coconut.|¿Me prepara un coco loco, en el coco?|Could you make me a coco loco, in the coconut?
+strawdaiq|Frozen Strawberry Daiquiri|rum|tropical|a|3|2|280|berry sweet|beach party|hurricane|#ff5d73|#d92a48|berry lime|classic|Pool bars|2 oz white rum;Fresh strawberries;1 oz lime, ½ oz syrup;Blended with ice|Sweet, frosty and pool-friendly.|Un daiquiri de fresa frappé, por favor.|A frozen strawberry daiquiri, please.
+daiq|Classic Daiquiri|rum|classic light|s|1|2|180|cit|romance party|coupe|#f6f4dc|#e6e1b0|lime|classic|Palmera Lounge|2 oz white rum;1 oz lime;½ oz sugar syrup (ask for less)|Cuba's three-ingredient classic, not the frozen kind.|Un daiquiri clásico, no frappé, con poco jarabe.|A classic daiquiri, not frozen, light on syrup.
+hemingway|Hemingway Daiquiri|rum|classic light|s|0|2|170|cit|romance party|coupe|#fbf4d8|#eadca0|lime|classic|Palmera Lounge|2 oz white rum;¾ oz lime;½ oz grapefruit juice;¼ oz maraschino, no extra sugar|Right at home in Palmera's 1940s Cuban room.|Un Hemingway Daiquiri, sin azúcar extra.|A Hemingway Daiquiri, no extra sugar.
+mojito|Mojito|rum|classic|b|2|1|180|herb cit|thirst beach|highball|#e8f6d8|#b8e09a|mint lime|classic|Pool bars|2 oz white rum;Mint and lime, muddled;½ oz sugar;Top with soda water|Sunny: say “poco azúcar”.|Un mojito con poca azúcar, por favor.|A mojito with little sugar, please.
+dark|Dark 'n' Stormy|rum|classic|ab|2|1|190|spice cit|thirst romance|highball|#9a6a3a|#3b2414|lime|classic|Any bar|2 oz dark rum;Ginger beer;Lime wedge|Bermuda's spicy ginger highball.|Un Dark and Stormy: ron oscuro con ginger beer y limón.|A Dark 'n' Stormy: dark rum, ginger beer and lime.
+cubalibre|Cuba Libre|rum|classic|a|2|1|180|cit sweet|thirst party|highball|#5a321c|#241007|lime|classic|Any bar|2 oz white rum;Cola;Plenty of lime|Rum and Coke, made Cuban by the lime.|Una Cuba libre con mucho limón.|A Cuba libre with plenty of lime.
+presidente|El Presidente|rum|classic|ab|2|2|170|cit sweet|romance after|coupe|#f2a03a|#b8561a|orange|classic|Palmera Lounge|1½ oz aged rum;¾ oz blanc vermouth;¼ oz orange curaçao;Dash of grenadine, stirred|A 1920s Havana classic, perfect for Palmera's Cuban room.|Un Presidente, con ron añejo.|An El Presidente with aged rum.
+canchan|Canchánchara|rum|hidden light|s|1|2|160|cit|romance light|clay|#f3e6b8|#d9c27a|lime|classic|Palmera Lounge|2 oz aged rum;1 oz lime;½ oz honey;Splash of water, big ice|Cuba's oldest cocktail: rum, lime and honey.|Una canchánchara: ron añejo, limón y miel.|A canchánchara: aged rum, lime and honey.
+rumof|Rum Old Fashioned|rum|classic|a|1|2|170|sweet|after romance|rocks|#c98a3c|#8a4f17|orange|classic|Palmera Lounge|2 oz aged rum;1 bar spoon demerara syrup;2 dashes bitters, orange peel|Spirit-forward with Caribbean warmth.|Un old fashioned con ron añejo.|An old fashioned with aged rum.
+espmart|Espresso Martini|vodka|coffee|a|2|2|230|cof sweet|pick after party|martini|#6a3d26|#2b160c|coffee|classic|Bar Balam|1½ oz vodka;½ oz coffee liqueur (Kahlúa is Mexican);1 oz fresh espresso;¼ oz syrup, shaken hard|If the bar has no machine, staff have fetched espresso from Inez Cafe.|Un espresso martini con espresso recién hecho, bien frío y con espuma.|An espresso martini with fresh espresso, very cold and foamy.
+mule|Mayan Mule|vodka|hotel|ab|2|1|190|cit spice|thirst beach party|mug|#f3e6b0|#d9c46b|lime mint|menu|Bar Balam|Vodka;Sour orange and lime juice;Ginger syrup;Tonic water, copper mug|The cocktail on the hotel's own bar page. Sunny's version: half syrup, mezcal and mineral water.|Un Mayan Mule, por favor.|A Mayan Mule, please.
+sinner|The Sinner|vodka|hotel spicy|a|2|2|200|spice sweet berry|spicy party|coupe|#ff6f7d|#d2304a|chile|guests|Bar Balam|Chile-infused vodka;Strawberry purée;Basil syrup;Fresh lime|A guest called it spicy, sweet and delicious. It may be off the menu now; the order line describes it.|Un Sinner, por favor: vodka con chile, fresa, albahaca y limón.|A Sinner: chile vodka, strawberry, basil and lime.
+moscow|Moscow Mule|vodka|classic|b|2|1|180|cit spice|thirst beach|mug|#f1e6be|#d9c27a|lime|classic|Any bar|2 oz vodka;½ oz lime;Ginger beer, copper mug|Crisp and gingery.|Un Moscow Mule, por favor.|A Moscow Mule, please.
+cosmo|Cosmopolitan|vodka|classic|a|2|2|200|berry cit|party romance|martini|#f26b8a|#c42f55|orange|classic|Bar Balam|1½ oz citrus vodka;1 oz cranberry juice;½ oz Cointreau;½ oz lime|Pink, tart and very nineties.|Un Cosmopolitan, por favor.|A Cosmopolitan, please.
+seabreeze|Sea Breeze|vodka|light|s|1|1|150|berry cit|beach thirst|highball|#ff9aa2|#f06277|lime|classic|Pool bars|1½ oz vodka;3 oz cranberry juice;1½ oz grapefruit juice|Tart and refreshing, not too sweet.|Un Sea Breeze: vodka, arándano y toronja.|A Sea Breeze: vodka, cranberry and grapefruit.
+bloody|Bloody Mary|vodka|spicy|ab|0|1|150|spice cit|brunch spicy|highball|#d8402d|#8e1f18|lime|classic|Any bar|1½ oz vodka;Tomato juice, lemon;Hot sauce, Worcestershire, salt and pepper|The brunch drink. Say “bien picante” for extra heat.|Un Bloody Mary bien picante.|A spicy Bloody Mary.
+lemondrop|Lemon Drop|vodka|classic|a|3|2|200|cit sweet|party|martini|#fff59d|#f2df52|lemon|classic|Bar Balam|1½ oz citrus vodka;¾ oz triple sec;1 oz lemon, ½ oz syrup;Sugar rim|Like a sour lemon candy.|Un Lemon Drop con escarchado de azúcar.|A Lemon Drop with a sugar rim.
+psmart|Passion Fruit Martini|vodka|tropical|a|3|2|240|fruit sweet|party romance|coupe|#ffd54f|#f4a91f|lime|classic|Bar Balam|1½ oz vanilla vodka;½ oz passion fruit liqueur;1 oz passion fruit purée, ½ oz lime;Small glass of bubbles on the side|Also called the Pornstar Martini, the UK's most-ordered cocktail.|Un martini de maracuyá con un shot de espumoso al lado.|A passion fruit martini with a shot of bubbly on the side.
+frenchm|French Martini|vodka|tropical|a|3|2|210|pine berry sweet|romance party|martini|#ff8fa3|#d64a6b|berry|classic|Bar Balam|1½ oz vodka;½ oz raspberry liqueur (Chambord);1½ oz pineapple juice, shaken to a foam|Pineapple and raspberry with a silky foam.|Un French Martini: vodka, licor de frambuesa y jugo de piña.|A French Martini: vodka, raspberry liqueur and pineapple.
+vodsoda|Vodka Soda with lime|vodka|light|s|0|1|100|cit|light thirst|highball|#f4fbfb|#e2f1f1|lime|classic|Any bar|1½ oz vodka;Mineral water;Lots of lime|About as light as a cocktail gets.|Vodka con agua mineral y mucho limón.|Vodka with soda water and lots of lime.
+whiterus|White Russian|vodka|coffee|a|3|2|300|cof sweet|after|rocks|#efe2cf|#b98d63|coffee|classic|Any bar|1½ oz vodka;1 oz coffee liqueur;1 oz cream|Coffee milkshake for grown-ups.|Un White Russian, por favor.|A White Russian, please.
+mudslide|Frozen Mudslide|vodka|coffee|a|3|2|420|cof sweet|after beach|hurricane|#c9a27c|#6b4226|coffee|classic|Pool bars|Vodka, coffee liqueur, Irish cream;Blended with ice cream or cream|Basically a boozy milkshake.|Un Mudslide frappé, por favor.|A frozen Mudslide, please.
+gt|Cucumber and Black Pepper G&T|gin|light|s|1|1|150|green cit herb|romance light|wine|#eaf6ef|#c6e6d4|cuke|twist|Outdoor gin bar (evenings)|1½ oz London dry gin;Half tonic, half mineral water;Cucumber ribbon, cracked black pepper|The outdoor bar's speciality is craft gin. Half soda cuts the sugar.|Gin tonic con pepino y pimienta negra, mitad tónica y mitad agua mineral.|Gin and tonic with cucumber and black pepper, half tonic, half soda.
+southside|Southside, half sugar|gin|light|s|1|2|160|herb cit green|romance light|coupe|#e6f5d6|#b5dc8f|mint|classic|Bar Balam|2 oz gin;1 oz lime;½ oz syrup (half the usual);Fresh mint, shaken|A gin mojito without the soda. Bright green and minty.|Un Southside con la mitad de jarabe.|A Southside with half the syrup.
+beekn|Bee's Knees|gin|classic|sb|2|2|180|cit sweet|romance brunch|coupe|#fbe8a0|#e8c75a|lemon|classic|Bar Balam|2 oz gin;¾ oz lemon;¾ oz honey syrup|Gin, lemon and honey: a 1920s classic.|Un Bee's Knees: gin, limón amarillo y miel.|A Bee's Knees: gin, lemon and honey.
+collins|Tom Collins|gin|classic light|s|1|1|160|cit|thirst beach|highball|#f6f9e4|#e1eab8|lemon cherry|classic|Any bar|2 oz gin;1 oz lemon;½ oz syrup;Top with soda water|Long, fizzy, lemony.|Un Tom Collins con poco jarabe.|A Tom Collins, light on syrup.
+gimlet|Gimlet|gin|classic|s|1|2|170|cit|romance|coupe|#e9f3cf|#c5dd8e|lime|classic|Bar Balam|2 oz gin;¾ oz lime;½ oz syrup|Sharp and clean.|Un gimlet, por favor.|A gimlet, please.
+f75|French 75|gin|classic|sb|1|2|170|cit|party romance brunch|flute|#faf3c8|#efe2a0|lemon|classic|Bar Balam|1 oz gin;½ oz lemon, ¼ oz syrup;Topped with sparkling wine|The celebration cocktail.|Un French 75, por favor.|A French 75, please.
+drym|Dry Martini|gin|classic|s|0|2|180|herb|romance after|martini|#f4f6f2|#e4e9df|lemon|classic|Bar Balam|2½ oz gin;½ oz dry vermouth;Stirred, olive or lemon twist|Name your gin, or you get the house pour.|Un martini seco con ginebra, con twist de limón.|A dry gin martini with a lemon twist.
+gnegroni|Negroni|gin|classic|sb|1|2|200|bitter|romance|rocks|#d8402d|#8e1f18|orange|classic|Any bar|1 oz gin;1 oz Campari;1 oz sweet vermouth;Orange peel|Italy's bittersweet aperitivo.|Un Negroni clásico.|A classic Negroni.
+basil|Gin Basil Smash|gin|light|s|1|2|170|herb cit green|romance light|rocks|#bfe39a|#7fbf52|mint|classic|Bar Balam|2 oz gin;A handful of basil, muddled;¾ oz lemon, ½ oz syrup|Bright green, herbal and fresh.|Un Gin Basil Smash: ginebra, mucha albahaca y limón amarillo.|A Gin Basil Smash: gin, lots of basil and lemon.
+bramble|Bramble|gin|classic|sb|2|2|190|berry cit|romance party|rocks|#8e2a55|#4e0f2c|berry lemon|classic|Bar Balam|2 oz gin;1 oz lemon, ½ oz syrup;Blackberry liqueur drizzled over crushed ice|Berry-tart and pretty.|Un Bramble: ginebra, limón y licor de mora.|A Bramble: gin, lemon and blackberry liqueur.
+remy|Rémy Martin on the rocks|cognac|classic|a|0|2|130|sweet|after romance|cup2|#d48a3c|#9a5a1c||twist|Bar Balam|2 oz Rémy Martin VSOP (or 1738);One big ice cube|Ask by brand or you get the house pour. Not confirmed as stocked or included; premium bottles can cost extra.|Un Rémy Martin en las rocas con un hielo grande, por favor. ¿Tienen VSOP?|Rémy Martin on the rocks with one big cube. Do you have VSOP?
+sidecar|Sidecar|cognac|classic|ab|2|2|190|cit|romance after|coupe|#f2b25a|#c27a24|orange|classic|Bar Balam|1½ oz cognac (Rémy works);¾ oz Cointreau;¾ oz lemon;Sugar rim optional|Aamir's Rémy in cocktail form.|Un Sidecar con Rémy Martin si tienen.|A Sidecar with Rémy Martin if they have it.
+cogginger|Cognac and ginger ale|cognac|light|a|2|1|160|spice|thirst party|highball|#e0a35a|#a8621f|lemon|classic|Any bar|1½ oz cognac;Ginger ale;Lemon twist|An easy long drink with Rémy.|Un Rémy Martin con ginger ale.|Rémy Martin with ginger ale.
+oldf|Old Fashioned|whisky|classic|a|1|2|170|sweet|after romance|rocks|#c47a32|#7d4313|orange cherry|classic|Bar Balam|2 oz bourbon;1 bar spoon syrup;2 dashes bitters;Orange peel, one big cube|The original cocktail.|Un Old Fashioned con bourbon.|An Old Fashioned with bourbon.
+wsour|Whiskey Sour|whisky|classic|ab|2|2|190|cit sweet|party after|rocks|#f3c66a|#d49a2e|cherry lemon|classic|Any bar|2 oz bourbon;¾ oz lemon;¾ oz syrup;Optional egg-white foam|Sweet-sour and silky.|Un whiskey sour con clara de huevo.|A whiskey sour with egg white.
+penicillin|Penicillin|whisky|classic|sb|2|2|190|mez spice cit|romance after|rocks|#f0c76a|#c79427|lemon|classic|Bar Balam|2 oz blended Scotch;¾ oz lemon;¾ oz honey-ginger syrup;Float of smoky Islay Scotch|Smoky like mezcal, warm like ginger tea.|Un Penicillin: whisky escocés, limón, miel y jengibre.|A Penicillin: Scotch, lemon, honey and ginger.
+manhattan|Manhattan|whisky|classic|a|1|2|190|sweet bitter|after romance|martini|#9b3b1e|#5a1e0c|cherry|classic|Bar Balam|2 oz rye or bourbon;1 oz sweet vermouth;2 dashes bitters, stirred|Rich and smooth.|Un Manhattan, por favor.|A Manhattan, please.
+boulev|Boulevardier|whisky|classic|sb|1|2|210|bitter sweet|after romance|rocks|#b5361f|#6e1a0c|orange|classic|Bar Balam|1¼ oz bourbon;1 oz Campari;1 oz sweet vermouth|A Negroni with whisky instead of gin.|Un Boulevardier, por favor.|A Boulevardier, please.
+paper|Paper Plane|whisky|classic|sb|2|2|190|bitter cit|party|coupe|#f2a04a|#c8661c|lemon|classic|Bar Balam|¾ oz bourbon;¾ oz Aperol;¾ oz Amaro Nonino;¾ oz lemon|Equal parts, bittersweet and easy.|Un Paper Plane, por favor.|A Paper Plane, please.
+irish|Irish Coffee|whisky|coffee|ab|2|1|200|cof sweet|after|cup|#4a2a18|#22110a|coffee|classic|Any bar|1½ oz Irish whiskey;Hot coffee, brown sugar;Lightly whipped cream on top|Warm, boozy coffee after dinner.|Un Irish coffee, por favor.|An Irish coffee, please.
+aperol|Aperol Spritz|wine|light|sb|2|1|160|bitter cit|beach brunch light|wine|#ff8a3c|#e8581a|orange|classic|Any bar|3 oz prosecco;2 oz Aperol;1 oz mineral water|Low alcohol, bittersweet and orange.|Un Aperol Spritz, por favor.|An Aperol Spritz, please.
+hugo|Hugo Spritz|wine|light|s|2|1|150|herb green|brunch light beach|wine|#eef6d8|#d4e8a8|mint lime|classic|Any bar|3 oz prosecco;½ oz elderflower liqueur;Mineral water, mint and lime|Fresh and floral, low in alcohol.|Un Hugo Spritz: espumoso, flor de saúco, menta y agua mineral.|A Hugo Spritz: bubbly, elderflower, mint and soda.
+jspritz|Jamaica Spritz|wine|hidden light|s|1|1|120|berry cit|light brunch beach|wine|#d0335a|#8a1434|lime|twist|Any bar|3 oz sparkling wine;2 oz agua de jamaica, lightly sweet;Mineral water and a lime wheel|Hibiscus pink, tart and light.|Vino espumoso con agua de jamaica poco dulce y agua mineral.|Sparkling wine with lightly sweet hibiscus water and soda.
+mimosa|Mimosa|wine|light|b|2|1|120|cit fruit|brunch|flute|#ffd27a|#f5a623|orange|classic|Breakfast or in-room|Half sparkling wine;Half fresh orange juice|Brunch & Bubbles in your room comes with Moët ($145 per couple).|Una mimosa con jugo de naranja natural.|A mimosa with fresh orange juice.
+bellini|Bellini|wine|light|sb|2|1|130|fruit|brunch romance|flute|#ffd9b3|#f5b07a||classic|Any bar|Peach purée;Topped with prosecco|Venice's peach and bubbles.|Un Bellini, por favor.|A Bellini, please.
+kir|Kir Royale|wine|light|b|2|1|140|berry|romance party|flute|#c2185b|#7a0e3a|berry|classic|Avec or La Botella|½ oz crème de cassis;Top with champagne or sparkling wine|The French aperitif. Perfect before Avec.|Un Kir Royal, por favor.|A Kir Royale, please.
+clericot|Clericot|wine|hidden|ab|2|1|170|fruit berry|beach romance|wine|#9e1b32|#5e0f1f|orange|classic|Any bar|Red or white wine;Chopped fresh fruit;Splash of soda, a little sugar|Mexico's sangria.|Un clericot de vino tinto con fruta.|A red wine clericot with fruit.
+tinto|Tinto de verano|wine|light|s|1|1|120|cit fruit|thirst beach|highball|#8c1d2c|#4f0d17|lemon|classic|Any bar|Half red wine;Half mineral water or lemon soda;Lemon slice, lots of ice|Spain's summer drink. Sunny's version uses mineral water.|Vino tinto con agua mineral, limón y mucho hielo.|Red wine with soda water, lemon and lots of ice.
+michelada|Michelada|beer|hidden light|sa|0|1|170|spice cit|thirst beach spicy|pint|#e9a24a|#b4561e|tajin lime|classic|Pool bars|A light Mexican beer;Lime, hot sauce, Maggi or Worcestershire;Chile-salt rim|Savoury and low sugar. Ask “sin Clamato” for less salt.|Una michelada con limón, salsas y escarchado de chile.|A michelada with lime, sauces and a chile rim.
+chelada|Chelada|beer|light|s|0|1|150|cit|thirst beach|pint|#f5d76e|#e0b030|salt lime|classic|Pool bars|Light Mexican beer;Lots of lime;Salt rim|The simple michelada: only lime and salt.|Una chelada: cerveza clara con limón y sal.|A chelada: light beer with lime and salt.
+chamo|Tamarind Michelada|beer|tamarind spicy hidden|ab|2|1|210|tam spice cit|spicy beach thirst|pint|#c27a3e|#8a4513|tajin|classic|Pool bars|Light beer;Lime, chamoy and tamarind;Tajín rim, tamarind candy straw if they have one|Sweet, sour and spicy. A Mexican beach favourite.|Una michelada con tamarindo y chamoy, escarchado de Tajín.|A michelada with tamarind and chamoy, Tajín rim.
+beer|Cold Mexican beer with lime|beer|light|b|0|1|140|cit|thirst beach|pint|#f6dc7a|#e2b43a|lime|classic|Any bar|A light lager, ice cold;Lime wedge|Simple and low in sugar.|Una cerveza clara bien fría con limón.|A cold light beer with lime.
+carajillo|Carajillo|liqueur|coffee hidden|ab|3|1|200|cof sweet|after pick|rocks|#b07a3e|#5b3518|coffee|classic|Cueva Siete or Bar Balam|1½ oz Licor 43;1½ oz fresh espresso;Shaken over ice|Mexico's favourite after-dinner drink. Sunny: “mitad de Licor 43”.|Un carajillo con Licor 43, shakeado con hielo.|A carajillo with Licor 43, shaken over ice.
+xtab|Xtabentún and Mayan coffee|liqueur|hidden coffee|b|2|1|160|cof sweet|after romance|cup|#4a2a18|#22110a||guests|Cueva Siete|Xtabentún: Yucatán anise and honey liqueur;Served in coffee and flamed at the table;Or sip it over ice|The local liqueur of this exact region. Film the flame.|¿Nos prepara el café maya flameado? O un Xtabentún en las rocas.|Could you make the flaming Mayan coffee? Or Xtabentún on the rocks.
+mexcof|Mexican Coffee|liqueur|coffee|a|3|1|200|cof sweet|after pick|cup|#5a3420|#2a160b|coffee|classic|Any bar|1 oz coffee liqueur;½ oz tequila;Hot coffee, cinnamon, a little cream|Kahlúa is from Veracruz, so this one is local twice.|Un café mexicano con Kahlúa y tequila.|A Mexican coffee with Kahlúa and tequila.
+limon|Limoncello, ice cold|liqueur|classic|b|3|2|120|cit sweet|after|cup2|#fff59d|#f2df52|lemon|classic|Mi Carisa|1½ oz limoncello, from the freezer|A sweet lemon digestif after pizza night.|Un limoncello bien frío, por favor.|An ice-cold limoncello, please.
+amaretto|Amaretto Sour|liqueur|classic|a|3|1|210|sweet cit|after party|rocks|#f2b25a|#c77b22|cherry orange|classic|Any bar|1½ oz amaretto;¾ oz lemon;Optional egg-white foam|Almond, sweet and sour.|Un Amaretto Sour, por favor.|An Amaretto Sour, please.
+baileys|Baileys on the rocks|liqueur|coffee|a|3|1|160|cof sweet|after|rocks|#e7d2b5|#b48a5e||classic|Any bar|2 oz Baileys Irish cream;One big ice cube|Dessert in a glass.|Un Baileys en las rocas.|Baileys on the rocks.
+legend|The Legendary (welcome mocktail)|none|hotel zero|sab|2|0|110|cit sweet fruit|thirst beach|highball|#ffd27a|#ff9a6a|orange|guests|Check-in and bars|Recipe not published;Ask the bartender what's in it|One guest called it the best drink of their week.|¿Me puede preparar el Legendary, el coctel sin alcohol de bienvenida?|Could you make the Legendary, the welcome mocktail?
+agua|Agua mineral preparada|none|zero light|s|0|0|5|cit spice|thirst light beach|highball|#f4fbf6|#dff2e6|tajin lime|classic|Any bar|Mineral water;Lots of lime;Chile-salt rim|Looks like a cocktail, has nothing in it.|Agua mineral con mucho limón y escarchado de chile.|Sparkling water, lots of lime, chile-salt rim.
+vpaloma|Virgin Paloma|none|zero|sa|1|0|60|cit|thirst beach light|highball|#ffd9cc|#f7ab98|salt|classic|Pool bars|Fresh grapefruit juice;Lime;Mineral water, salt rim|For the slow afternoon between pool and dinner.|Una paloma sin alcohol, con toronja natural y agua mineral.|Alcohol-free paloma with fresh grapefruit and soda.
+tamzero|Tamarindo enchilado|none|zero tamarind spicy|a|2|0|120|tam spice sweet|spicy thirst beach|highball|#c48a54|#8a4f22|tajin|classic|Pool bars|Agua de tamarindo;Lime;Chamoy and Tajín rim|Aamir's spicy tamarind fix without the alcohol.|Agua de tamarindo con limón, escarchado de chamoy y Tajín, sin alcohol.|Tamarind water with lime, chamoy and Tajín rim, no alcohol.
+aguajam|Agua de jamaica|none|zero|sb|2|0|80|berry|thirst beach|highball|#c2244b|#7e0f2e|lime|classic|Pool bars and buffet|Hibiscus flowers steeped and chilled;Lightly sweetened|Tart and ruby red. Say “poco azúcar”.|Agua de jamaica con poca azúcar, por favor.|Hibiscus water with little sugar, please.
+horchata|Horchata|none|zero|a|3|0|200|sweet|pick thirst|highball|#f5efe4|#e6dac4|nutmeg|classic|Buffet and bars|Rice, cinnamon and vanilla drink;Served over ice|Like rice pudding you can drink.|Una horchata con hielo, por favor.|An horchata over ice, please.
+limonada|Limonada mineral|none|zero light|s|1|0|70|cit|thirst beach|highball|#f2fbe4|#d7efb0|lime|classic|Any bar|Fresh lime juice;Mineral water;A little sugar|Mexico's sparkling limeade.|Una limonada mineral con poca azúcar.|A sparkling limeade with little sugar.
+vcolada|Virgin Piña Colada|none|zero tropical|a|3|0|300|pine coco sweet|beach|coconut|#fff7df|#f4e1a8|pine cherry|classic|Pool bars|Pineapple juice;Cream of coconut;Blended with ice|All the beach, none of the rum.|Una piña colada sin alcohol.|An alcohol-free piña colada.
+vmojito|Virgin Mojito|none|zero light|s|1|0|60|herb cit|thirst beach|highball|#e8f6d8|#b8e09a|mint lime|classic|Pool bars|Mint and lime, muddled;A little sugar;Mineral water|Minty and cooling.|Un mojito sin alcohol, con poca azúcar.|An alcohol-free mojito, little sugar.
+cocowater|Fresh coconut water|none|zero light|s|1|0|45|coco|thirst beach|coconut|#fbf7ea|#efe6cc||guests|Ask at the pool|A fresh coconut, opened, with a straw|Not on a menu; one guest got it just by asking.|¿Tienen coco fresco para tomar el agua?|Do you have a fresh coconut to drink?
+celery|Celery and Apple smoothie|none|zero light|s|1|0|150|green|pick light thirst brunch|highball|#c8e88a|#8cc24a||menu|Inez Cafe, 6:30 AM–midnight|Green apple, celery, baby spinach;Melon and lime juice|The green one on the official Inez menu.|Un smoothie de apio y manzana, por favor.|A celery and apple smoothie, please.
+spinblue|Spinach and Blueberry smoothie|none|zero|s|2|0|180|green berry|brunch pick|highball|#5a6fb0|#33407a|berry|menu|Inez Cafe|Spinach, banana, blueberry, fig;Coconut milk, agave|Green-ish and sweeter.|Un smoothie de espinaca y mora azul.|A spinach and blueberry smoothie.
+tropsm|Tropical smoothie|none|zero tropical|a|2|0|180|fruit|pick brunch|highball|#ffc845|#f09a1a||menu|Inez Cafe|Banana, mango, orange juice;Ginger and turmeric|Sunshine in a glass.|Un smoothie tropical, por favor.|A tropical smoothie, please.
+greenj|Green juice|none|zero light|s|1|0|100|green|brunch pick light|highball|#a8d672|#6aa83a||menu|Mi Carisa breakfast|Today's green juice (mix not listed on the menu)|Ask what's in it today.|Un jugo verde, por favor.|A green juice, please.
+jamaica|Iced hibiscus tisane|none|zero light|s|0|0|5|berry cit|thirst light pick|highball|#d0335a|#8a1434|lime|menu|Inez Cafe|“México Lindo y Querido”: apple, blackberry, raspberry and hibiscus;Served cold, unsweetened|Zero sugar and pretty pink.|El té México Lindo y Querido, frío y sin azúcar.|The México Lindo y Querido tea, iced, no sugar.
+esptonic|Espresso tonic|none|zero coffee|sa|1|0|60|cof bitter|pick|highball|#d9b38a|#6b3e1e|orange|twist|Inez Cafe|Tonic over ice;A fresh espresso poured on top|Not on the board, but Inez has both.|Un espresso sobre agua tónica con hielo.|Espresso poured over tonic and ice.`;
+const D=RAW.trim().split('\n').map(l=>{const p=l.split('|');return{id:p[0],n:p[1],base:p[2],cat:p[3],who:p[4],sw:+p[5],st:+p[6],kc:+p[7],fl:p[8],md:p[9],gl:p[10],col:[p[11],p[12]],gar:p[13]||'',src:p[14],where:p[15],r:p[16].split(';'),tip:p[17],es:p[18],en:p[19]}});
+const DD=Object.fromEntries(D.map(d=>[d.id,d]));
+const SRCL={menu:['h','Hotel menu'],guests:['g','Guests rave'],classic:['r','Classic'],twist:['r','Order line']};
+const BASES=[['any','Any'],['mezcal','Mezcal'],['tequila','Tequila'],['rum','Rum'],['vodka','Vodka'],['gin','Gin'],['cognac','Cognac'],['whisky','Whisky'],['wine','Wine and bubbles'],['beer','Beer'],['liqueur','Liqueur'],['none','No alcohol']];
+const MOODS=[['beach','Pool or beach day'],['light','Just a little buzz'],['thirst','Hot and thirsty'],['party','Celebrating'],['romance','Sunset date'],['spicy','Something spicy'],['pick','Need a pick-me-up'],['after','After dinner'],['brunch','Brunch vibes']];
+const FL=[['tam','Tamarind'],['pine','Pineapple'],['coco','Coconut'],['fruit','Mango and passion fruit'],['berry','Berry and hibiscus'],['mez','Smoky'],['cof','Coffee'],['green','Green and fresh'],['herb','Minty and herbal'],['cit','Citrus'],['spice','Spicy'],['bitter','Bittersweet'],['sweet','Sweet']];
+
+const G={
+ rocks:{inner:'M54 120 L146 120 L142 222 L58 222 Z',out:'M46 110 L154 110 L148 230 L52 230 Z',rim:[46,154,110],gx:150,gy:110,ice:1,top:126,base:228},
+ highball:{inner:'M68 54 L132 54 L129 226 L71 226 Z',out:'M60 42 L140 42 L136 234 L64 234 Z',rim:[60,140,42],gx:138,gy:44,ice:1,straw:1,top:62,base:232},
+ coupe:{inner:'M40 74 Q100 152 160 74 Z',out:'M32 66 Q100 170 168 66',stem:118,rim:[32,168,66],gx:164,gy:66,top:80},
+ martini:{inner:'M44 70 L156 70 L100 134 Z',out:'M34 60 L166 60 L100 142 Z',stem:142,rim:[34,166,60],gx:162,gy:60,top:76},
+ wine:{inner:'M56 64 Q54 130 100 138 Q146 130 144 64 Z',out:'M48 52 Q44 146 100 148 Q156 146 152 52',stem:148,rim:[48,152,52],gx:150,gy:54,top:90},
+ flute:{inner:'M84 46 L116 46 L112 150 Q100 160 88 150 Z',out:'M78 36 L122 36 L118 154 Q100 170 82 154 Z',stem:166,rim:[78,122,36],gx:120,gy:38,top:58,bub:1},
+ hurricane:{inner:'M72 46 Q56 96 80 134 Q62 182 78 222 L122 222 Q138 182 120 134 Q144 96 128 46 Z',out:'M64 36 Q46 96 72 134 Q52 186 70 230 L130 230 Q148 186 128 134 Q154 96 136 36',rim:[64,136,36],gx:134,gy:38,straw:1,top:58,base:230},
+ pint:{inner:'M64 54 L136 54 L129 226 L71 226 Z',out:'M56 42 L144 42 L136 234 L64 234 Z',rim:[56,144,42],gx:142,gy:44,top:70,foam:1,base:232},
+ cup2:{inner:'M64 150 L136 150 L133 222 L67 222 Z',out:'M56 140 L144 140 L140 230 L60 230 Z',rim:[56,144,140],gx:140,gy:140,ice:1,top:182,base:228},
+ mug:{solid:'#b8733f',body:'M54 92 L146 92 L142 226 Q100 236 58 226 Z',handle:'M146 120 Q178 122 176 156 Q174 188 144 190',rim:[54,146,92],gx:142,gy:92},
+ clay:{solid:'#b9653a',body:'M66 96 Q36 150 60 214 Q100 236 140 214 Q164 150 134 96 Z',rim:[66,134,96],gx:132,gy:96},
+ cup:{solid:'#f3ede4',body:'M58 140 L142 140 L134 204 Q100 220 66 204 Z',handle:'M142 152 Q168 154 166 172 Q164 190 138 192',saucer:1,rim:[58,142,140],gx:140,gy:140},
+ coconut:{solid:'#7a4a26',body:'M100 92 a64 64 0 1 0 .1 0 Z',rim:[52,148,104],gx:138,gy:100,straw:1}
+};
+const ray=(r,a)=>[(r*Math.cos(a*Math.PI/180)).toFixed(1),(r*Math.sin(a*Math.PI/180)).toFixed(1)];
+const wheel=(fill,rind,seg)=>(x,y)=>`<g transform="translate(${x} ${y})"><circle r="19" fill="${fill}" stroke="${rind}" stroke-width="3"/>${[0,60,120].map(a=>{const[p,q]=ray(15,a);return`<path d="M${p} ${q}L${-p} ${-q}" stroke="${seg}" stroke-width="2"/>`}).join('')}</g>`;
+const GAR={
+ lime:wheel('#c4dc3a','#5e8c1a','#eef7c0'),orange:wheel('#ffa53a','#d96a12','#ffe0b0'),lemon:wheel('#fbe56b','#d9b51c','#fff7c8'),
+ pine:(x,y)=>`<g transform="translate(${x-4} ${y-6})"><path d="M-16 6 L18 6 L6 34 Z" fill="#ffd34d" stroke="#d99a12" stroke-width="2"/><path d="M0 6 C-6 -14 -2 -22 0 -26 C2 -22 6 -14 0 6Z M0 6 C-14 -6 -18 -10 -22 -14 C-14 -12 -6 -8 0 6Z M0 6 C12 -6 18 -10 22 -14 C14 -12 6 -8 0 6Z" fill="#3f8f3a"/></g>`,
+ chile:(x,y)=>`<g transform="translate(${x-30} ${y-18}) rotate(-20)"><path d="M0 10 C10 0 30 0 44 8 C30 12 14 16 0 10Z" fill="#d8262a"/><path d="M44 8 C48 6 50 2 52 0" stroke="#3f8f3a" stroke-width="4" fill="none" stroke-linecap="round"/></g>`,
+ mint:(x,y)=>`<g transform="translate(${x-22} ${y-14})"><ellipse rx="10" ry="6" fill="#3fae5a" transform="rotate(-30)"/><ellipse cx="12" cy="-4" rx="10" ry="6" fill="#5cc46f" transform="rotate(20 12 -4)"/></g>`,
+ cherry:(x,y)=>`<g><path d="M${x-10} ${y-4} q6 -22 18 -28" stroke="#3f6b2a" stroke-width="2.5" fill="none"/><circle cx="${x-10}" cy="${y}" r="8" fill="#c8102e"/><circle cx="${x-12}" cy="${y-3}" r="2" fill="#fff" opacity=".7"/></g>`,
+ berry:(x,y)=>`<g fill="#4a1238">${[[0,0],[7,-3],[3,6],[-6,4],[-4,-6]].map(([a,b])=>`<circle cx="${x-14+a}" cy="${y+2+b}" r="5"/>`).join('')}</g>`,
+ cuke:(x,y)=>`<path d="M${x-50} ${y+30} q12 20 0 40 q-12 20 0 40 q12 20 0 40" stroke="#5cae4a" stroke-width="7" fill="none" opacity=".85" stroke-linecap="round"/>`,
+ coffee:(x,y,t)=>`<g>${[-14,0,14].map(d=>`<ellipse cx="${100+d}" cy="${t-2}" rx="5" ry="3.4" fill="#2b160c"/>`).join('')}</g>`,
+ nutmeg:(x,y,t)=>`<g fill="#8a5a2a">${[-20,-8,6,18,-14,12].map((d,i)=>`<circle cx="${100+d}" cy="${t+(i%2?3:-1)}" r="1.8"/>`).join('')}</g>`
+};
+function glassSVG(d){
+ const g=G[d.gl]||G.rocks,[c1,c2]=d.col,gar=d.gar.split(' ').filter(Boolean);let s='';
+ s+=`<defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>`;
+ s+=`<ellipse cx="100" cy="246" rx="70" ry="7" fill="var(--ink)" opacity=".1"/>`;
+ if(g.saucer)s+=`<ellipse cx="100" cy="226" rx="72" ry="12" fill="#e7ddd0" stroke="var(--edge)" stroke-width="2"/>`;
+ const [l,r,y]=g.rim;
+ if(g.solid){
+  if(g.handle)s+=`<path d="${g.handle}" fill="none" stroke="${g.solid}" stroke-width="11" stroke-linecap="round"/>`;
+  s+=`<path d="${g.body}" fill="${g.solid}"/>`;
+  if(d.gl==='mug')s+=`<path d="M64 104 L70 216" stroke="#fff" stroke-width="5" opacity=".35" stroke-linecap="round"/>`;
+  if(d.gl==='coconut')s+=`<ellipse cx="100" cy="104" rx="46" ry="10" fill="#fff7e6"/><path d="M60 140 q40 -16 80 0" stroke="#5a3418" stroke-width="2" fill="none" opacity=".5"/>`;
+  else s+=`<ellipse cx="${(l+r)/2}" cy="${y+3}" rx="${(r-l)/2-4}" ry="7" fill="url(#lg)"/><ellipse cx="${(l+r)/2}" cy="${y}" rx="${(r-l)/2}" ry="7" fill="none" stroke="${d.gl==='cup'?'#d9cfc2':'#7a3e1c'}" stroke-width="3"/>`;
+ }else{
+  s+=`<clipPath id="cl"><path d="${g.inner}"/></clipPath><path d="${g.inner}" fill="var(--glass)"/>`;
+  s+=`<g clip-path="url(#cl)"><g class="liq start"><rect x="20" y="${g.top}" width="160" height="220" fill="url(#lg)"/><rect x="20" y="${g.top}" width="160" height="4" fill="#fff" opacity=".45"/>`;
+  if(g.foam)s+=`<rect x="20" y="${g.top-8}" width="160" height="14" fill="#fffaf0"/>`;
+  if(g.bub)s+=[[96,120],[104,100],[99,80],[106,130]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="2" fill="#fff" opacity=".8"/>`).join('');
+  if(g.ice)s+=[[70,g.top+14],[104,g.top+30],[82,g.top+56]].map(([a,b])=>`<rect x="${a}" y="${b}" width="30" height="28" rx="6" fill="#fff" opacity=".3" transform="rotate(${(a%17)-8} ${a+15} ${b+14})"/>`).join('');
+  s+=`</g></g><path d="${g.out}" fill="none" stroke="var(--edge)" stroke-width="4" stroke-linejoin="round"/>`;
+  s+=`<path d="M${l+12} ${y+14} L${l+16} ${y+70}" stroke="#fff" stroke-width="5" opacity=".5" stroke-linecap="round"/>`;
+  if(g.stem)s+=`<path d="M100 ${g.stem} L100 214" stroke="var(--edge)" stroke-width="5"/><ellipse cx="100" cy="218" rx="38" ry="7" fill="var(--glass)" stroke="var(--edge)" stroke-width="4"/>`;
+  else s+=`<path d="M${l+8} ${g.base} L${r-8} ${g.base}" stroke="var(--edge)" stroke-width="7" stroke-linecap="round"/>`;
+ }
+ if(gar.includes('salt'))s+=`<path d="M${l} ${y} L${r} ${y}" stroke="#ffffff" stroke-width="7" stroke-dasharray="2 3" stroke-linecap="round" style="filter:drop-shadow(0 0 1px #9ab)"/>`;
+ if(gar.includes('tajin'))s+=`<path d="M${l} ${y} L${r} ${y}" stroke="#d8452b" stroke-width="7" stroke-dasharray="3 2" stroke-linecap="round"/>`;
+ if(g.straw)s+=`<path d="M118 ${y+60} L150 ${y-34}" stroke="#e9cf96" stroke-width="6" stroke-linecap="round"/><path d="M118 ${y+60} L150 ${y-34}" stroke="#a07f45" stroke-width="6" stroke-dasharray="6 8" stroke-linecap="round"/>`;
+ for(const k of gar){if(GAR[k])s+=GAR[k](g.gx,g.gy,g.top||y)}
+ return `<svg viewBox="0 0 200 260" aria-hidden="true">${s}</svg>`;
+}
+
+
+
+/* TRIP */
+const DAYS=[['Tue','Dec 15'],['Wed','Dec 16'],['Thu','Dec 17'],['Fri','Dec 18'],['Sat','Dec 19'],['Sun','Dec 20'],['Mon','Dec 21'],['Tue','Dec 22']];
+const RN={grill:'20°87° Grill',cueva:'Cueva Siete',avec:'Avec',carisa:'Mi Carisa',mura:'Mura House'};
+const CU={grill:'Steakhouse',cueva:'Modern Mexican',avec:'French',carisa:'Italian',mura:'Japanese and Thai'};
+const RES=[
+ {d:0,t:'7:00 PM',r:'grill',tip:'Steak on night one: rib eye, bone marrow and truffle fries.'},
+ {d:1,t:'7:00 PM',r:'cueva',tip:'Guacamole with rib eye chicharrón and tacos de costra, then film the flaming Mayan coffee.'},
+ {d:2,t:'7:00 PM',r:'avec',tip:'Seared scallop, the 18-hour short rib, crème brûlée. Palmera live music after.'},
+ {d:3,t:'7:00 PM',r:'carisa',tip:'Tomato soup with burrata, the filetto and a truffle pizza to share. Palmera after.'},
+ {d:4,t:'6:30 PM',r:'mura',tip:'Ask to sit at the teppanyaki grill. Last Palmera night after.'},
+ {d:5,t:'7:00 PM',r:'grill',tip:'Second steak night: try the New York strip or Sea & Land.'},
+ {d:6,t:'8:30 PM',r:'avec',tip:'Farewell dinner: lobster cappuccino and duck à l’orange. Espresso martinis at Bar Balam first.'}];
+const DP=[
+ ['Fly in; you land in Cancun at 1:05 PM. Your driver meets you after immigration.','Arrive about 3:30 PM. Legendary mocktail at check-in, then send the Local Host message.'],
+ ['Sunrise on the beach, about 7:15 AM. Coffee from Inez on the way.','La Escondida, the quiet pool. Or the 2 PM cooking class at Cueva Siete ($50 each).'],
+ ['Breakfast at Mi Carisa: chilaquiles verdes and a green juice.','Lunch at 20°87°: tuna ceviche and the watermelon margarita. La Única warm pool.'],
+ ['Optional: Akumal Bay sea turtles before 9 AM (extra cost).','20°87° pool DJ and spicy tamarind mezcal margaritas.'],
+ ['Slow morning. Paint your welcome hats if the workshop runs today.','Mixology class ($25 each) or the tequila and mezcal tasting ($165 for two).'],
+ ['Cenote morning: Azul or Cristalino, 15–20 minutes away. Bring pesos.','Spa hydrotherapy, then the terrace tub at golden hour.'],
+ ['Filming day: room tour and resort shots in the soft morning light.','Last pool afternoon. Ask for late checkout. Pack before dinner.'],
+ ['Breakfast at Mi Carisa. Check out by noon.','Pickup at 2:00 PM, at the airport by about 3:30 PM.','Flight at 6:05 PM, home around 8:45 PM.']];
+const dinnerOf=i=>RES.find(r=>r.d===i);
+const dayLabel=i=>DAYS[i][0]+' '+DAYS[i][1];
+function renderHero(){
+ let big,sub;
+ if(DI<0){big=-DI;sub=(-DI===1?'day':'days')+' to go'}else if(DI<=7){big='Day '+(DI+1);sub='of 8'}else{big='Home';sub='trip complete'}
+ const nx=RES.find(r=>r.d>=Math.max(DI,0));
+ let line;
+ if(DI>7)line='Hope it was everything.';
+ else if(!nx)line='Last day: pickup at <b>2:00 PM</b>';
+ else line=(nx.d===DI?'Tonight':DI<0?'First dinner':'Next dinner')+`: <b>${RN[nx.r]}</b> · ${dayLabel(nx.d)}, ${nx.t}`;
+ $('#hero').innerHTML=`<svg viewBox="0 0 600 260" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><defs><radialGradient id="glow" cx="90%" cy="27%" r="34%"><stop offset="0" stop-color="#e9cf96" stop-opacity=".45"/><stop offset="1" stop-color="#e9cf96" stop-opacity="0"/></radialGradient></defs><rect width="600" height="260" fill="url(#glow)"/><circle cx="540" cy="70" r="32" fill="#e9cf96" opacity=".92"/><path d="M0 178 C110 166 210 190 320 178 S520 164 600 176 V260 H0Z" fill="#1d6a6e" opacity=".7"/><path d="M0 200 C130 190 250 212 380 200 S540 190 600 198 V260 H0Z" fill="#2a8784" opacity=".5"/><path d="M0 226 C150 218 300 236 450 226 S560 220 600 226 V260 H0Z" fill="#0b2733" opacity=".55"/></svg>
+ <div class="hin"><div class="cd"><b>${big}</b><span>${sub}</span></div><div><h1>Sunny and Aamir’s week at UNICO</h1><p>Alcoba Ocean View · Tue Dec 15 to Tue Dec 22</p></div>${nx||DI>7?`<button class="next" data-go-r="${nx?nx.r:''}">${line}</button>`:`<div class="next">${line}</div>`}</div>`;
+ $('#pill').textContent=DI<0?`${-DI} ${-DI===1?'day':'days'} to go`:DI<=7?`Day ${DI+1} of 8`:'Trip complete';
+}
+const STATUS=[[1,'7 dinners booked','Every night, Dec 15–21'],[1,'Preferences received','Pre-arrival team, Dec 10'],[1,'Filming approved','Anywhere, if other guests aren’t disturbed'],[0,'Arrival time','Pre-arrival team asked for it'],[0,'Airport transfer','Quotes only; no booking found'],[0,'Room upgrade','No answer yet']];
+function renderTrip(){
+ renderHero();
+ $('#status').innerHTML=STATUS.map(([ok,t,s])=>`<div class="st ${ok?'ok':'todo'}"><i>${ok?OK:WAIT}</i><div><b>${t}</b><span>${s}</span></div></div>`).join('');
+ $('#dinners').innerHTML=RES.map(x=>`<button class="dn${x.d===DI?' now':''}${x.d<DI?' past':''}" data-go-r="${x.r}"><span class="dd"><small>${DAYS[x.d][0]}</small><b>${DAYS[x.d][1].slice(4)}</b></span><span class="dm"><span class="l1"><span class="dt">${x.t}</span><b>${RN[x.r]}</b></span><span>${CU[x.r]}${x.d===DI?' · tonight':''}</span><em>${esc(x.tip)}</em></span><span class="chev">${CHEV}</span></button>`).join('');
+ const notes=load('u-notes3',{}),openI=Math.min(Math.max(DI,0),7);
+ $('#days').innerHTML=DAYS.map(([w,d],i)=>{const r=dinnerOf(i),head=r?`${RN[r.r]} · ${r.t}`:'Fly home at 6:05 PM';
+  return `<details class="card day"${i===openI?' open':''}><summary><span class="dd"><small>${w}</small><b>${d.slice(4)}</b></span><span class="ds"><b>${i===0?'Arrival · ':''}${head}</b><span>${esc(DP[i][0])}</span></span><span class="chev">${CHEV}</span></summary><div class="dbody"><div class="slots"><div><small>Morning</small><p>${esc(DP[i][0])}</p></div><div><small>Afternoon</small><p>${esc(DP[i][1])}</p></div><div><small>Evening</small><p>${r?`<b>${RN[r.r]}, ${r.t}.</b> ${esc(r.tip)}`:esc(DP[i][2])}</p></div></div><label class="lab" for="n${i}">Our notes</label><textarea id="n${i}" data-i="${i}" placeholder="Add your own plans for ${w} ${d}"></textarea></div></details>`}).join('');
+ $$('#days textarea').forEach(t=>{t.value=notes[t.dataset.i]||'';t.oninput=()=>{notes[t.dataset.i]=t.value;save('u-notes3',notes)}});
+ renderCheck();renderReq();
+ $('#facts').innerHTML=FACTS.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('');
+}
+const CK=load('u-check',{});
+const CHECK=[['Before you fly',[['arr','Reply to the pre-arrival email with your arrival time: you land at 1:05 PM, so you’ll reach the hotel about 3:30 PM'],['tep','In the same reply, ask for the teppanyaki grill at your Mura House dinner (Sat Dec 19, 6:30 PM)'],['app','Download the Unico Hotel Collections app'],['xfer','Book the airport transfer (you have quotes but no booking yet)'],['remy','Ask whether Rémy Martin is stocked and included'],['creator','Optional: apply to the hotel’s creator program (link in Guide)'],['pack1','Sleeved shirts and closed shoes for dinner'],['pack2','Water shoes, reef-safe sunscreen, small USD bills and some pesos'],['pack3','Filming kit: mic, small tripod, power bank']]],['At check-in',[['wa','Save your Local Host’s WhatsApp number'],['msg','Send the Local Host message (below)'],['pitch','Turn down the membership presentation once, kindly'],['upg','Ask kindly about an upgrade or a higher floor'],['hold','Expect a $100 per night card hold'],['sched','Get this week’s activity schedule'],['flags','Ask about the beach swimming rule and flags']]],['Last day',[['late','Ask for late checkout'],['pick','Confirm the 2:00 PM pickup']]]];
+function renderCheck(){
+ const done=CK,all=CHECK.flatMap(g=>g[1]),n=all.filter(([id])=>done[id]).length;
+ $('#check').innerHTML=`<h3>To do</h3><p class="mut" id="ckn">${n} of ${all.length} done</p><div class="bar"><i id="ckb" style="width:${n/all.length*100}%"></i></div>`+CHECK.map(([g,items])=>`<p class="lab" style="margin-top:16px">${g}</p>`+items.map(([id,t])=>`<label class="chk${done[id]?' done':''}"><input type="checkbox" data-k="${id}"${done[id]?' checked':''}><span>${esc(t)}</span></label>`).join('')).join('');
+ $('#check').onchange=e=>{const k=e.target.dataset.k;if(!k)return;const dn=CK;dn[k]=e.target.checked;save('u-check',dn);e.target.closest('.chk').classList.toggle('done',e.target.checked);const m=all.filter(([id])=>dn[id]).length;$('#ckn').textContent=`${m} of ${all.length} done`;$('#ckb').style.width=(m/all.length*100)+'%'};
+}
+const REQ=[['tep','Please seat us at the teppanyaki grill for our Mura House dinner on Sat Dec 19 at 6:30 PM.',1],['tub','Please have our terrace tub prepared tonight around 9:30 PM.',1],['bar','Could you stock the minibar with mezcal, Rémy Martin VSOP if available, sparkling water and limes?',1],['upg','If possible, a higher floor with a clear ocean view.',1],['sched','Could you send this week’s activity schedule (hat painting, mixology class, tequila and mezcal tasting)?',1],['late','Late checkout on Tue Dec 22, if possible.',0],['pitch','We’d prefer to skip any membership presentation. Thank you for understanding!',1]];
+let rq=Object.assign(Object.fromEntries(REQ.map(r=>[r[0],!!r[2]])),load('u-req3',{}));
+const reqMsg=()=>{const L=REQ.filter(r=>rq[r[0]]).map(r=>r[1]);return 'Hi! This is Sunny. Aamir and I are in an Ocean View room from Dec 15 to 22 (the booking is in Aamir’s name). Could you help us with a few things?\n\n'+L.map((l,i)=>(i+1)+'. '+l).join('\n')+'\n\nThank you so much, we’re so happy to be here!'};
+function renderReq(){
+ $('#req').innerHTML=REQ.map(([k,t])=>`<label class="chk"><input type="checkbox" data-q="${k}"${rq[k]?' checked':''}><span>${esc(t)}</span></label>`).join('');
+ $('#req').onchange=e=>{const k=e.target.dataset.q;if(!k)return;rq[k]=e.target.checked;save('u-req3',rq);$('#msg').textContent=reqMsg()};
+ $('#msg').textContent=reqMsg();
+ $('#mcopy').onclick=()=>copy(reqMsg(),$('#mstat'));
+}
+const FACTS=[['Check-in, check-out','3:00 PM, 12:00 PM'],['Dinners','Booked every night for two. Arrive 10 minutes early; tables are held 10 minutes'],['Dress code','Formal-casual: sleeved shirts and closed shoes, no swimwear'],['Change a dinner','Reply to the pre-arrival email (prearrivalhost@unicohotelrm.com)'],['Hotel app','Unico Hotel Collections: menus, daily activities, resort info'],['Card hold','$100 per night, released at checkout'],['Spa, golf, tours','vacationmakers@unicohotelrm.com'],['Hotel phone','+52 984 875 7700'],['Flights','Land in Cancun 1:05 PM Tue Dec 15 · Leave 6:05 PM Tue Dec 22'],['Time zone','Cancun is 1 hour ahead of Chicago'],['Money','Small USD bills for tips; pesos in cash for cenotes and taxis'],['Filming','Allowed anywhere, as long as other guests aren’t disturbed']];
+
+/* DRINKS */
+const ST0={who:'s',mood:'light',sp:'any',str:1,sw:1,fl:['tam'],pin:null};
+const st=Object.assign({},ST0,load('u-maker2',{}));if(!Array.isArray(st.fl))st.fl=[];
+let favs=load('u-fav',[]),offset=0;
+function score(d){
+ let s=0;
+ if(st.who==='b')s+=d.who.includes('b')?4:(d.who.includes('s')&&d.who.includes('a')?3:0);
+ else s+=d.who.includes(st.who)?4:(d.who.includes('b')?1.5:-2);
+ if(has(d.md,st.mood))s+=3;
+ if(st.sp!=='any')s+=d.base===st.sp?6:-6;
+ s+=d.st===st.str?3:Math.abs(d.st-st.str)===1?-.5:-6;
+ s-=1.6*Math.abs(d.sw-st.sw);
+ for(const f of st.fl)if(has(d.fl,f))s+=2.4;
+ if(st.who==='s'&&d.kc<=150)s+=.6;
+ if(favs.includes(d.id))s+=.4;
+ return s;
+}
+const ranked=()=>D.map(d=>[score(d),d]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
+const whoTags=d=>(d.who.includes('s')?'<span class="tag t-s">Sunny</span>':'')+(d.who.includes('a')?'<span class="tag t-a">Aamir</span>':'')+(d.who.includes('b')?'<span class="tag t-b">Both</span>':'');
+const strL=['Zero-proof','Light','Proper'];
+const dots=n=>'●'.repeat(n)+'○'.repeat(3-n);
+const srcTag=d=>`<span class="src ${SRCL[d.src][0]}">${SRCL[d.src][1]}</span>`;
+const orderES=d=>d.es||`Para mí: ${d.n}, por favor.`;
+const toRes=()=>requestAnimationFrame(()=>$('#res').scrollIntoView({behavior:'smooth',block:'start'}));
+function initMaker(){
+ $('#c-who').innerHTML=[['s','Sunny'],['a','Aamir'],['b','Both of us']].map(opt).join('');
+ $('#c-mood').innerHTML=MOODS.map(chip).join('');
+ $('#c-str').innerHTML=[[0,'Zero'],[1,'Light'],[2,'Proper']].map(opt).join('');
+ $('#c-sw').innerHTML=[[0,'Dry'],[1,'A little'],[2,'Sweet'],[3,'Dessert']].map(opt).join('');
+ $('#c-sp').innerHTML=BASES.map(([v,l])=>`<option value="${v}">${l==='Any'?'Any spirit':l}</option>`).join('');
+ $('#c-fl').innerHTML=FL.map(chip).join('');
+ const set=(k,v)=>{st[k]=v;st.pin=null;offset=0;renderMaker()};
+ const tap=(sel,fn)=>{$(sel).onclick=e=>{const b=e.target.closest('[data-v]');if(b)fn(b.dataset.v)}};
+ tap('#c-who',w=>{st.sw=w==='a'?2:w==='s'?1:st.sw;set('who',w)});
+ tap('#c-mood',v=>set('mood',v));
+ tap('#c-str',v=>set('str',+v));
+ tap('#c-sw',v=>set('sw',+v));
+ $('#c-sp').onchange=e=>set('sp',e.target.value);
+ tap('#c-fl',v=>set('fl',st.fl.includes(v)?st.fl.filter(x=>x!==v):[...st.fl,v]));
+ $('#reset').onclick=()=>{Object.assign(st,ST0,{fl:['tam']});offset=0;renderMaker()};
+ $('#match').onclick=toRes;
+ $('#spin').onclick=()=>{
+  const list=ranked(),final=list[Math.floor(Math.random()*Math.min(8,list.length))];
+  toRes();
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){st.pin=final.id;renderMaker();return}
+  let i=0;const box=$('#res');box.classList.add('spin');
+  const t=setInterval(()=>{const el=$('#dhead .dname');if(el)el.textContent=D[Math.floor(Math.random()*D.length)].n;if(++i>14){clearInterval(t);box.classList.remove('spin');st.pin=final.id;renderMaker()}},70);
+ };
+}
+function renderMaker(){
+ press('#c-who',st.who);press('#c-mood',st.mood);press('#c-str',st.str);press('#c-sw',st.sw);$('#c-sp').value=st.sp;
+ $$('#c-fl [data-v]').forEach(b=>b.setAttribute('aria-pressed',String(st.fl.includes(b.dataset.v))));
+ $('#flc').textContent=st.fl.length?st.fl.length+' chosen':'Any';
+ const list=ranked(),d=st.pin&&DD[st.pin]?DD[st.pin]:list[offset%10];
+ renderDrink(d,list);
+ $('#match').innerHTML=`<span>Your match: <b>${esc(d.n)}</b></span><span class="mut">See it ↓</span>`;
+ save('u-maker2',st);
+}
+function renderDrink(d,list){
+ $('#glass').innerHTML=glassSVG(d);$('#glass').setAttribute('aria-label','Glass of '+d.n);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{const l=$('#glass .liq');if(l)l.classList.remove('start')}));
+ $('#dhead').innerHTML=`<div class="dname">${esc(d.n)}</div><div class="where">${esc(d.where)}</div><div class="tags">${whoTags(d)}${srcTag(d)}</div><div class="mut">${strL[d.st]} · ≈${d.kc} cal · sweet <span class="dots" aria-label="${d.sw} of 3">${dots(d.sw)}</span></div>`;
+ const others=list.filter(x=>x.id!==d.id).slice(0,8),fav=favs.includes(d.id);
+ $('#dbody').innerHTML=`<div class="order" id="order"><div class="es">“${esc(orderES(d))}”</div><div class="en">${esc(d.en)}</div></div>
+ <div class="btns"><button class="btn" id="b-show">Show the bartender</button><button class="btn alt" id="b-copy">Copy</button><button class="btn alt" id="b-fav" aria-pressed="${fav}">${fav?'★ Saved':'☆ Save'}</button><button class="btn alt" id="b-next">Another idea</button></div>
+ <p class="mut" id="b-stat" role="status"></p>
+ <details><summary>Recipe and tip</summary><ul class="rec">${d.r.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="mut">${esc(d.tip)}</p></details>
+ <p class="lab" style="margin-top:16px">More matches</p><div class="more">${others.map(o=>`<button class="mini" data-id="${o.id}"><span class="sw" style="background:${o.col[1]}"></span><span><b>${esc(o.n)}</b><span>${esc(o.where)} · ${o.kc} cal</span></span></button>`).join('')}</div>`;
+ $('#b-show').onclick=e=>{const o=$('#order'),on=o.classList.toggle('huge');e.currentTarget.textContent=on?'Smaller text':'Show the bartender';if(on)o.scrollIntoView({behavior:'smooth',block:'center'})};
+ $('#b-copy').onclick=()=>copy(orderES(d),$('#b-stat'));
+ $('#b-fav').onclick=e=>{favs=favs.includes(d.id)?favs.filter(x=>x!==d.id):[...favs,d.id];save('u-fav',favs);const on=favs.includes(d.id);e.currentTarget.setAttribute('aria-pressed',on);e.currentTarget.textContent=on?'★ Saved':'☆ Save'};
+ $('#b-next').onclick=()=>{st.pin=null;offset++;renderMaker()};
+ $$('#dbody .mini').forEach(b=>b.onclick=()=>{st.pin=b.dataset.id;renderMaker();toRes()});
+}
+function pick(id){st.pin=id;go('drinks',true);setSub('maker');toRes()}
+function setSub(s){if(!['maker','picks','lib'].includes(s))s='maker';save('u-dsub',s);press('#dsub',s);$('#d-maker').hidden=s!=='maker';$('#d-picks').hidden=s!=='picks';$('#d-lib').hidden=s!=='lib';if(s==='maker')renderMaker();if(s==='lib')renderLib()}
+function renderPeople(){
+ const P=[
+  {c:'var(--S)',n:'Sunny',like:["Cocktails that aren't sweet","Mezcal and mezcal margaritas","Green, fresh and light, low calorie","Tamarind without the sugar bomb","Some nights just a little alcohol"],tricks:["“Sin jarabe”: no syrup","“Un solo shot”: one shot only","“Con agua mineral”: sparkling water instead of soda or tonic","“Pulpa de tamarindo, poca azúcar”: real tamarind, little sugar","Skip frozen drinks: they hide the most sugar"],ids:['mmseca','gmez','tamsoda','cukejal','mezton','ranch','skinny','paloma','hemingway','gt','jspritz','celery'],food:"Food: rib eye with roasted vegetables at the Grill; Cantonese steamed fish and sashimi at Mura House; huevos a la mexicana and a green juice at breakfast; pad thai for the tamarind."},
+  {c:'var(--A)',n:'Aamir',like:["Sweet pineapple and Caribbean drinks","Spicy tamarind","Rémy Martin on the rocks","Espresso martinis","Mezcal and mezcal margaritas"],tricks:["Ask for Rémy by name, or you get the house pour","Espresso martini: “con espresso recién hecho”","Spicy: “enchilado, con chamoy y Tajín”","Tropical: Palmera's rum list leans Caribbean","Dinner: sleeved shirt and closed shoes"],ids:['mmtam','pastor','painkiller','colada','jungle','maitai','mezmango','espmart','mezmart','remy','sidecar','sinner'],food:"Food: rib eye with bone marrow and truffle fries at the Grill; tacos de costra and the churro at Cueva Siete; fillet tips or huevos motuleños at breakfast; rock shrimp at Mura House."}];
+ $('#people').innerHTML=P.map(p=>`<div class="person"><h2><i style="background:${p.c}"></i>${p.n}</h2><p class="lab">Loves</p><ul>${p.like.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="lab">Say this at the bar</p><ul>${p.tricks.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="lab">${p.n}'s twelve: tap to open</p>${p.ids.map(id=>`<button class="pick" data-id="${id}"><span>${esc(DD[id].n)}</span><span class="mut">${DD[id].kc} cal</span></button>`).join('')}<p class="mut" style="margin-top:12px">${esc(p.food)}</p></div>`).join('');
+ const B=['mmseca','mmtam','naked','oaxof','negroni','mezneat','xtab','cazuela','jungle','penicillin'];
+ $('#both').innerHTML=`<h3>Both of you: mezcal night at Bar Balam</h3><p class="mut">Two mezcal margaritas, dry for Sunny and spicy tamarind for Aamir. Then share a neat mezcal with orange and worm salt. For something bigger, book the tequila and mezcal tasting at La Botella ($165 for two).</p><div class="more" style="margin-top:12px">${B.map(id=>`<button class="mini" data-id="${id}"><span class="sw" style="background:${DD[id].col[1]}"></span><span><b>${esc(DD[id].n)}</b><span>${esc(DD[id].where)}</span></span></button>`).join('')}</div>`;
+ $$('#d-picks [data-id]').forEach(b=>b.onclick=()=>pick(b.dataset.id));
+}
+const LF=[['all','All drinks'],['fav','★ Saved'],['s','Sunny'],['a','Aamir'],['hotel','Hotel favourites'],['hidden','Hidden Mexican gems'],['mezcal','Mezcal'],['tequila','Tequila'],['tropical','Pineapple and tropical'],['rum','Rum'],['vodka','Vodka'],['gin','Gin'],['cognac','Cognac and whisky'],['wine','Wine and bubbles'],['beer','Beer'],['coffee','Coffee and after dinner'],['tamarind','Tamarind'],['spicy','Spicy'],['light','Light and low sugar'],['zero','Zero-proof']];
+let lf=load('u-lf2','all');if(!LF.some(x=>x[0]===lf))lf='all';
+function inFilter(d){
+ if(lf==='all')return true;if(lf==='fav')return favs.includes(d.id);
+ if(lf==='s'||lf==='a')return d.who.includes(lf)||d.who.includes('b');
+ if(['tequila','rum','vodka','gin','wine','beer'].includes(lf))return d.base===lf;
+ if(lf==='cognac')return d.base==='cognac'||d.base==='whisky';
+ if(lf==='mezcal')return d.base==='mezcal'||has(d.cat,'mezcal');
+ return has(d.cat,lf);
+}
+function renderLib(){
+ const q=($('#q').value||'').toLowerCase().trim(),so=$('#sort').value;
+ const list=D.filter(inFilter).filter(d=>!q||(d.n+' '+d.r.join(' ')+' '+d.where+' '+d.cat+' '+d.base+' '+d.tip).toLowerCase().includes(q));
+ list.sort(so==='kc'?(a,b)=>a.kc-b.kc:so==='sw'?(a,b)=>a.sw-b.sw||a.kc-b.kc:so==='sw2'?(a,b)=>b.sw-a.sw:(a,b)=>a.n.localeCompare(b.n));
+ $('#lcount').textContent=`Showing ${list.length} of ${D.length} drinks`;
+ $('#lib').innerHTML=list.length?list.map(d=>{const f=favs.includes(d.id);return `<article class="card dcard"><div class="row"><div><h3><span class="sw" style="background:${d.col[1]}"></span> ${esc(d.n)}</h3><div class="where">${esc(d.where)}</div></div><button class="star" data-f="${d.id}" aria-pressed="${f}" aria-label="Save ${esc(d.n)}">${f?'★':'☆'}</button></div>
+  <div class="tags">${whoTags(d)}${srcTag(d)}<span class="tag">${strL[d.st]}</span><span class="tag">≈${d.kc} cal</span><span class="tag dots" aria-label="sweetness ${d.sw} of 3">${dots(d.sw)}</span></div>
+  <p class="say">“${esc(orderES(d))}”</p><details><summary>Recipe and tip</summary><ul class="rec">${d.r.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="mut">${esc(d.tip)}</p></details>
+  <div class="btns" style="margin-top:8px"><button class="btn alt" data-m="${d.id}">Open in drink maker</button><button class="btn alt" data-o="1">Show bartender</button></div></article>`}).join(''):'<p class="mut">No drinks match. Clear the search or pick another filter.</p>';
+}
+function bindLib(){
+ $('#lf').innerHTML=LF.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');$('#lf').value=lf;
+ $('#lf').onchange=e=>{lf=e.target.value;save('u-lf2',lf);renderLib()};
+ $('#q').oninput=renderLib;$('#sort').onchange=renderLib;
+ $('#lib').onclick=e=>{const f=e.target.closest('[data-f]'),m=e.target.closest('[data-m]'),o=e.target.closest('[data-o]');
+  if(f){const id=f.dataset.f;favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];save('u-fav',favs);const on=favs.includes(id);f.setAttribute('aria-pressed',on);f.textContent=on?'★':'☆'}
+  if(m)pick(m.dataset.m);
+  if(o){const s=o.closest('.dcard').querySelector('.say'),on=s.classList.toggle('huge');o.textContent=on?'Smaller text':'Show bartender';if(on)s.scrollIntoView({behavior:'smooth',block:'center'})}};
+}
+
+/* MENUS */
+const IC={
+ steak:'<path d="M5 17c0-6 6-10 12-9 6 1 10 5 9 10-1 5-7 8-13 7-5-1-8-3-8-8z"/><circle cx="19" cy="15" r="2.6"/>',
+ fish:'<path d="M4 16c4-6 12-7 18-2l5-4v12l-5-4c-6 5-14 4-18-2z"/><circle cx="10" cy="15" r="1"/>',
+ shrimp:'<path d="M23 8c-9 0-15 5-15 11 0 4 3 6 6 6"/><path d="M23 8c3 0 5 3 4 6-1 4-5 5-8 4"/><path d="M14 14l3 4M11 17l3 3M17 11l2 4"/>',
+ taco:'<path d="M5 22a11 11 0 0 1 22 0z"/><path d="M8 17c2-2 3 0 5-2s3 0 5-2 3 0 5-1"/>',
+ pasta:'<path d="M5 17h22a11 8 0 0 1-22 0z"/><path d="M11 17c0-4 3-7 5-7s5 3 5 7M14 17c0-2 1-4 2-4s2 2 2 4"/>',
+ pizza:'<path d="M16 5 L27 26 Q16 29 5 26 Z"/><circle cx="14" cy="19" r="1.6"/><circle cx="18" cy="15" r="1.6"/><circle cx="19" cy="22" r="1.6"/>',
+ sushi:'<ellipse cx="16" cy="11" rx="9" ry="4"/><path d="M7 11v9c0 2 4 4 9 4s9-2 9-4v-9"/><ellipse cx="16" cy="11" rx="4" ry="1.6"/>',
+ soup:'<path d="M5 15h22a11 9 0 0 1-22 0z"/><path d="M12 11c-1-2 1-3 0-5M16 11c-1-2 1-3 0-5M20 11c-1-2 1-3 0-5"/>',
+ salad:'<path d="M5 16h22a11 8 0 0 1-22 0z"/><path d="M9 16c0-4 3-6 6-5M15 16c1-4 4-6 7-4M12 12c2-3 5-3 6-2"/>',
+ cake:'<path d="M5 24h22V15L5 19z"/><path d="M5 19v5M5 21l22-4"/><circle cx="20" cy="11" r="2"/>',
+ egg:'<path d="M6 17c0-5 5-8 9-7 3-3 9-1 10 3 2 4-1 9-6 10-6 2-13 0-13-6z"/><circle cx="16" cy="16" r="3.5"/>',
+ bread:'<path d="M4 21a12 9 0 0 1 24 0z"/><path d="M9 15l4 6M15 13l2 8M21 14l-2 7"/>',
+ coffee:'<path d="M6 12h17v6a7 7 0 0 1-7 7h-3a7 7 0 0 1-7-7z"/><path d="M23 14h2a3 3 0 0 1 0 6h-3"/><path d="M11 8c-1-2 1-2 0-4M16 8c-1-2 1-2 0-4"/>',
+ bowl:'<path d="M5 15h22a11 9 0 0 1-22 0z"/><circle cx="12" cy="12" r="2"/><circle cx="17" cy="11" r="2"/><circle cx="21" cy="13" r="1.6"/>',
+ burger:'<path d="M6 13a10 6 0 0 1 20 0z"/><path d="M5 17h22M6 21h20a2 2 0 0 1-2 3H8a2 2 0 0 1-2-3z"/>',
+ fruit:'<circle cx="16" cy="17" r="9"/><path d="M16 8v18M7 17h18M10 11l12 12M22 11L10 23"/>',
+ chicken:'<path d="M20 6a7 7 0 0 1 4 12l-6 2-4 4-3-3 4-4 2-6a7 7 0 0 1 3-5z"/><path d="M11 21l-3 3M8 19l3 3"/>',
+ veg:'<path d="M8 25c-3-9 3-17 16-18-1 13-9 19-16 18z"/><path d="M8 25c4-5 8-9 12-13"/>',
+ ice:'<path d="M10 14l6 14 6-14"/><circle cx="12.5" cy="11" r="4"/><circle cx="19.5" cy="11" r="4"/><circle cx="16" cy="7" r="4"/>'
+};
+const ico=k=>`<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]||IC.bowl}</svg>`;
+const R=[
+ {id:'bkf',n:'Mi Carisa breakfast',meal:'Breakfast',h:'7–11 AM, à la carte',book:'Walk in',cu:'Mexican breakfast',u:'https://media.unicohotelrivieramaya.com/2026/10/mi-carisa-breakfast-menu-unico.pdf',intro:'The calm, order-from-a-menu breakfast. For a buffet, 20°87° serves one 7–11 AM. Inez Cafe opens at 6 AM for coffee.',picks:[['s','Sunny','Huevos a la mexicana or a spinach frittata, with a green juice'],['a','Aamir','Fillet tips (steak for breakfast) or huevos motuleños, plus a concha'],['b','Share','Green chilaquiles with eggs: the classic Mexican breakfast']],
+ d:`Juices and smoothies|Fresh juices|Orange, green, pineapple, carrot or beetroot, squeezed fresh.|fruit|vegan light|s
+Juices and smoothies|Smoothies|Papaya, banana, strawberry or passion fruit, blended with milk.|fruit|veg|a
+Fruit and sweet|Fruit plate with yogurt and granola|Watermelon, pineapple, melons and papaya with yogurt and crunchy oats.|fruit|veg light|s
+Fruit and sweet|Cottage cheese with cantaloupe|Mild fresh cheese with sweet melon. High protein and light.|fruit|veg light|s
+Fruit and sweet|Hot cakes|Fluffy American-style pancakes.|bread|veg sweet|a
+Fruit and sweet|French toast|Bread soaked in egg and milk, pan-fried, served sweet.|bread|veg sweet|a
+Fruit and sweet|Crepes with red berries|Thin French pancakes with sweet berry filling.|cake|vegan sweet|
+Fruit and sweet|Crepes with hazelnut cream|Thin pancakes with chocolate-hazelnut spread.|cake|veg sweet|a
+Fruit and sweet|Crepes with cajeta and banana|Cajeta is Mexican goat-milk caramel, like dulce de leche.|cake|veg sweet|
+Plates|Chilaquiles, green or red|Tortilla chips simmered in tangy green tomatillo salsa or smoky red chile salsa, with eggs or chicken, cream and cheese.|bowl|spicy gf|b
+Plates|Spinach frittata|A flat Italian omelette baked with spinach. Gluten-free.|egg|veg light gf|s
+Plates|Chicken enchiladas|Corn tortillas rolled around chicken, covered in salsa and cheese.|taco|gf|
+Plates|Giant croissant with serrano ham|A huge croissant filled with Spanish cured ham and cream cheese.|bread|pork rich|
+Plates|Fillet tips (puntas de filete)|Bite-size beef tenderloin in a tomato and chile sauce. Steak for breakfast.|steak|gf|a
+Plates|Poached egg and avocado toast|Toast with ricotta, avocado, bacon, serrano ham and a runny egg.|egg|pork|
+Plates|Cochinita tacos|Yucatán slow-roasted pork in achiote and sour orange, with pickled red onion. The local signature.|taco|pork|
+Plates|Cold meats and cheese|A European-style board of sliced meats and cheeses.|bread|pork|
+Plates|Wholewheat toast with pesto and portobello|Open toast with tomato, basil pesto, spinach and meaty mushrooms.|bread|veg|s
+Eggs|Huevos rancheros|Fried eggs on tortillas under warm tomato-chile salsa.|egg|veg spicy|
+Eggs|Huevos a la mexicana|Scrambled with tomato, onion and green pepper: the colours of the flag.|egg|veg light gf|s
+Eggs|Huevos motuleños|Yucatán-style fried eggs on tortilla with beans, turkey ham, peas, salsa and fried plantain. Sweet and savoury.|egg||a
+Eggs|Omelette your way|Choose tomato, spinach, mushroom, peppers, onion, bacon, sausage or chorizo.|egg|gf|s
+Eggs|Sides|Bacon, sausage, refried beans or hash browns.|egg|pork|
+Vegan|Cold oatmeal bowl|Overnight oats with soy milk, banana and strawberry.|bowl|vegan light|s
+Vegan|Gluten-free oat pancakes|Oat and cinnamon pancakes with a red-berry sauce.|bread|vegan gf|
+Vegan|Avocado, hummus and chia toast|Wholewheat toast with smashed avocado and chickpea hummus.|bread|vegan light|s
+Vegan|Vegetable chilaquiles, tacos or green enchiladas|The Mexican classics made with vegetables.|taco|vegan|
+Bakery|Pan dulce basket|Mexican sweet breads: concha (sugar-shell bun), cinnamon roll, donut, chocolatín, danish and croissant.|bread|veg sweet|a`},
+ {id:'lun',n:'20°87° lunch',meal:'Lunch',h:'12:30–4 PM',book:'Walk in',cu:'Mexican',u:'https://media.unicohotelrivieramaya.com/2026/10/lunch-menu-2087-restaurant.pdf',intro:'The big lunch menu: ceviches, Mexican classics, pasta and burgers. Guests rave about the watermelon margarita here.',picks:[['s','Sunny','Tuna ceviche (it has tamarind) or green shrimp aguachile, then sopa de lima'],['a','Aamir','Smoked marlin tostadas, then the Mexican burger'],['b','Share','Guacamole and the Tikin Xic catch of the day, the Mayan way to cook fish']],
+ d:`Ceviches and raw|Tuna ceviche with tamarind|Raw tuna in sour orange, soy, sesame, ginger and tamarind, with cucumber and pineapple. Sweet and sour.|fish|sea raw light|b
+Ceviches and raw|Green shrimp aguachile|Raw shrimp “cooked” in lime with cucumber and blended serrano chile. Spicy and very fresh.|shrimp|sea raw spicy light|s
+Ceviches and raw|Salmon ceviche|Salmon cured in lemon with chile, tomato, jicama, cilantro and avocado.|fish|sea raw light|s
+Ceviches and raw|Vallarta ceviche|Grouper cured in lime with onion, carrot, cucumber and oregano. Pacific-coast style.|fish|sea raw light|
+Ceviches and raw|Chipotle mushroom tostada|A crispy tortilla with smoky chipotle mushrooms and guacamole.|taco|vegan spicy|
+Salads|Portobello salad 20°87°|Grilled mushroom, tomatoes, beets, goat cheese, cranberries and walnuts.|salad|veg|s
+Salads|Vegan aguachile|Mushroom, cucumber and onion in a lime, celery and chile sauce. Ceviche without the fish.|salad|vegan spicy light|s
+Salads|Caesar with grilled chicken|Romaine, croutons and Caesar dressing with chicken.|salad||
+Salads|Caprese|Tomato, fresh mozzarella, basil and olive oil.|salad|veg light|
+Salads|Grilled eggplant salad|Marinated eggplant with pesto, tomato, red onion and feta.|salad|veg|
+Mexican corner|Guacamole|Mashed avocado with chips, pico de gallo and refried beans.|salad|vegan share|b
+Mexican corner|Pescadillas|Fried corn turnovers stuffed with seasoned tuna. A Mexican beach snack.|taco|sea|a
+Mexican corner|Cochinita pibil tacos|Slow-roasted suckling pork in achiote with habanero onions.|taco|pork spicy|
+Mexican corner|Chicken enchiladas verdes|Chicken in tortillas, baked in green tomatillo and serrano sauce with cream and cheese.|taco|spicy|
+Mexican corner|Smoked marlin tostadas|Crisp tortillas with smoked marlin, avocado mousse and chipotle dressing. Smoky and creamy.|fish|sea spicy|a
+Soups|Sopa de lima|Yucatán chicken broth scented with local lime, with crispy tortilla strips. Light and comforting.|soup|light|s
+Soups|Meatball noodle soup|Beef meatballs and noodles in tomato broth.|soup||
+Soups|Corn cream|Creamy sweet corn soup with poblano pepper and fresh cheese.|soup|veg|
+Soups|Caldo de res|A hearty beef rib soup with corn, potato and squash.|soup||
+Pasta and risotto|Seafood linguine|Mussels, scallops and clams in white wine and butter.|pasta|sea|
+Pasta and risotto|Spaghetti with garlic and dried chili|Olive oil, toasted garlic, chili, cherry tomato and parmesan.|pasta|veg spicy|
+Pasta and risotto|Fusilli in cheese sauce with chicken|Mac-and-cheese style pasta with grilled chicken.|pasta|rich|a
+Pasta and risotto|Vegan penne|Olives, asparagus, artichoke and cherry tomato.|pasta|vegan|
+Pasta and risotto|Mexican calamari risotto|Creamy rice with squid in chipotle tomato sauce.|bowl|sea spicy|
+Pasta and risotto|Smoked salmon risotto|Creamy rice with smoked salmon and parmesan.|bowl|sea rich|
+Mains|Tikin Xic catch of the day|Fish marinated in achiote and sour orange, the Mayan way, with rice and beans.|fish|sea gf|b
+Mains|Salmon in mussel sauce|Grilled salmon with mussel and grainy mustard sauce, asparagus and carrots.|fish|sea|s
+Mains|Beef filet with gorgonzola|Angus steak in blue cheese sauce with buttery potatoes.|steak|rich|a
+Mains|Grilled flank steak (arrachera)|Mexico's marinated grilled flank steak, with salad and blue cheese.|steak||a
+Mains|Chicken in poblano sauce|Chicken breast in a creamy, mild green chile sauce with rice and corn.|chicken||
+Mains|Chicken tinga with chorizo|Shredded chicken in smoky chipotle tomato sauce with chorizo.|chicken|pork spicy|
+Burgers|Classic beef burger|With bacon, mozzarella and the usual toppings.|burger|pork|
+Burgers|Mexican burger|Yucatán-marinated beef, Oaxaca cheese, chorizo and chipotle mayo, with wedges and guacamole.|burger|pork spicy|a
+Burgers|Portobello veggie burger|A truffle-marinated mushroom with provolone.|burger|veg|
+Desserts|Coconut cream with passion fruit jelly|Light and tropical.|cake|sweet|s
+Desserts|Chocolate chip cookie with coffee ice cream|Warm cookie, cold coffee ice cream.|ice|sweet|a
+Desserts|Cheesecake with berry compote|Classic and creamy.|cake|sweet|
+Desserts|Pistachio sable or chocolate mousse|A pistachio shortbread with raspberry, or a three-chocolate mousse.|cake|sweet|
+Desserts|Handmade ice cream and sorbets|Strawberry, vanilla, coconut or chocolate; or a trio of dairy-free sorbets.|ice|sweet|`},
+ {id:'grill',n:'20°87° Grill',meal:'Dinner',h:'6–11 PM',book:'Book: steak night',cu:'steakhouse',u:'https://media.unicohotelrivieramaya.com/2026/08/restaurant-2087-dinner-menu-unico-hotel-riviera-maya.pdf',intro:'Steakhouse night, cooked over charcoal and wood. You choose the cut, then one side and one sauce.',picks:[['s','Sunny','Avocado carpaccio, then rib eye with roasted vegetables and chimichurri'],['a','Aamir','Bone marrow, then rib eye with truffle fries and béarnaise'],['b','Share','Grilled corn to start, and the strawberry pavlova to finish']],
+ d:`Starters|Bone marrow|Roasted marrow bones with black garlic butter and sourdough. Scoop and spread on toast. Rich and beefy.|steak|rich|a
+Starters|Avocado carpaccio|Thin avocado slices with raspberry gel, flaky salt and truffle oil.|salad|vegan light|s
+Starters|Grilled corn (elote)|Corn with garlic butter, chili mayo and crumbly cotija cheese. A street-food favourite.|veg|veg|b
+Starters|Empanadas|Golden pastry turnovers (beef, chicken or spinach and cheese) with chimichurri.|bread|share|a
+Starters|Tacos ahogados|“Drowned” tacos with grilled shrimp, chorizo mash and green salsa.|taco|pork sea spicy|
+Starters|Grilled cauliflower|Smoky cauliflower on chickpea purée with leaves and radish.|veg|vegan light|s
+Starters|Grilled iceberg wedge|Charred lettuce with tomato, egg, bacon and ranch.|salad|pork|
+Starters|Caesar salad|Romaine and crispy parmesan.|salad||
+Starters|Picada Argentina|A grilled sausage platter: chistorra, Argentine chorizo, Brazilian sausage.|steak|pork share|
+Starters|Olla de carne or potato soup|Traditional beef and vegetable soup, or roasted potato soup with chili oil.|soup||
+Charcoal and wood|Rib eye|The best steak on the resort. Marbled and juicy. Ask for “término medio” for medium.|steak|gf|b
+Charcoal and wood|New York strip|Leaner and firmer, very beefy.|steak|gf|
+Charcoal and wood|Filet|The most tender, mildest cut.|steak|gf|
+Charcoal and wood|Sides (pick one)|Russet potato roasted with beef broth and cream, roasted vegetables with gremolata, mashed potatoes, truffle fries with pecorino, or creamed spinach.|veg||
+Charcoal and wood|Sauces (pick one)|Red wine jus, chimichurri (herby garlic oil), black pepper, horseradish, or béarnaise (buttery tarragon).|steak||
+Specials|Sea & Land|A beef medallion and shrimp with mash and demi-glace. Surf and turf.|steak|sea|a
+Specials|Sea bass in warm oil|Pan-seared sea bass with garlic, lemon, olives, rosemary and cherry tomato.|fish|sea light|s
+Specials|Arrachera steak|Grilled marinated flank with honey-truffle aioli and roasted onions.|steak||
+Specials|Charcoal-grilled salmon|Smoky and maple-glazed, with bacon cauliflower purée and asparagus.|fish|sea pork|
+Specials|Jerk Cornish hen|A whole baby chicken in Caribbean jerk spices with crushed potatoes.|chicken|spicy|a
+Specials|Head-on grilled shrimp|Big shrimp in herb butter with BBQ corn and mushrooms.|shrimp|sea|
+Specials|Spaghetti steak house|Pasta with beef tenderloin tips in creamy portobello sauce.|pasta|rich|
+Specials|Burger Grill|Prime beef, cheddar, bacon and caramelized onion on brioche.|burger|pork|
+Specials|Vegan ceviche power bowl|Roasted vegetables, coconut rice, beans and avocado with lemon-chile dressing.|bowl|vegan light|s
+Desserts|Strawberry pavlova|Crisp meringue, roasted strawberries and cherry cream. Light and airy.|cake|sweet|s
+Desserts|Chocolate symphony|Chocolate three ways with berries and mint.|cake|sweet|a
+Desserts|Ice cream|Flavours include pumpkin-almond and caramelized milk.|ice|sweet|
+Desserts|Classic lemon cake|Simple and bright.|cake|sweet|`},
+ {id:'cueva',n:'Cueva Siete',meal:'Dinner',h:'6–11 PM',book:'Book first',cu:'Mexican',u:'https://media.unicohotelrivieramaya.com/2026/10/menu-cueva-siete-unico-riviera-maya.pdf',intro:"Guests' favourite restaurant: modern Mexican in a moody cave-cellar room. Book it first.",picks:[['s','Sunny','Aguachile, then the grilled catch zarandeado (make your own fish tacos)'],['a','Aamir','Tacos de costra (cheese-crust steak tacos), then the Angus rib eye'],['b','Share','Guacamole with rib eye chicharrón, the churro, and the flaming Mayan coffee']],
+ d:`To start|Guacamole with rib eye chicharrón|Guac to share, topped with crispy fried rib eye.|salad|share|b
+To start|Aguachile “land and sea”|Raw shrimp and scallops cured in spicy lime with avocado.|shrimp|sea raw spicy light|s
+To start|Tartar de res al pastor|Raw Angus beef seasoned like al pastor tacos, with roasted pineapple and avocado.|steak|raw|a
+To start|Sopa de tortilla|Smoky tomato broth with crispy tortilla strips, cheese and avocado. Mexico's comfort soup.|soup|veg|s
+To start|Kibbe Maya|A Lebanese-Yucatán mash-up: a crisp shell stuffed with grilled octopus and black chile paste, with tahini.|fish|sea|
+To start|Tomato salad|Tomatoes, purslane, sunflower seeds, aged manchego and a hibiscus-red wine glaze.|salad|veg light|s
+Corn and tacos|Tacos de costra|Grilled picanha steak in a crispy melted-cheese shell.|taco|rich|a
+Corn and tacos|Short rib tacos|Beef short rib slow-cooked 12 hours with guajillo chile.|taco||a
+Corn and tacos|Barbacoa tacos|Pit-style slow-cooked brisket with chile oil and avocado.|taco|spicy|
+Corn and tacos|Brisket to share (for two)|Beef brisket with chunky salsa and tortillas. Build your own tacos.|taco|share|b
+Corn and tacos|Octopus pibil sope|A thick corn cake topped with crunchy octopus in Yucatán achiote sauce.|taco|sea|
+Corn and tacos|Avocado tlayuda|A giant crisp Oaxacan tortilla, like a Mexican pizza, with avocado and fresh cheese.|taco|veg|s
+Corn and tacos|Tacos de lechón|Roast suckling pig tacos.|taco|pork|
+Corn and tacos|Cochinita pibil shank|A whole pork shank slow-cooked in achiote, with tortillas.|taco|pork share|
+Mains|Rib Eye Angus|Grilled rib eye with roasted corn, cream cheese and cilantro chimichurri. The second-best steak at the resort.|steak|gf|b
+Mains|Entraña Azteca|Skirt steak: thin and very beefy, with charred tomato salsa and fried yuca.|steak||a
+Mains|Pesca del día zarandeado|Grilled fish in red adobo with tortillas and salad. Make your own fish tacos.|fish|sea light|s
+Mains|Filete de res with chilmole|Grilled beef with Yucatán black chile sauce: smoky, not very hot.|steak||
+Mains|New York strip|With baked sweet potato and pancetta.|steak|pork|
+Mains|Grilled broccolini|With ancho chile and pumpkin-seed sauce and crispy cactus.|veg|vegan light|s
+Desserts|Churro del Moro|A Mexican churro with dulce de leche and tres leches ice cream.|cake|sweet|b
+Desserts|Tres leches|Sponge cake soaked in three milks, with coconut wafer and ginger ice cream.|cake|sweet|a
+Desserts|Oaxacan chocolate lava cake|Molten chocolate cake with honey wafer and chocolate ice cream.|cake|sweet|a
+Desserts|Chocolate “tamal”|Chocolate sponge with a creamy center and eggnog ice cream.|cake|sweet|
+Desserts|Flaming Mayan coffee|Coffee with Xtabentún liqueur, set alight at the table. Guest-reported, so ask.|coffee||b`},
+ {id:'mura',n:'Mura House',meal:'Dinner',h:'5–11 PM',book:'Book first',cu:'Japanese',u:'https://media.unicohotelrivieramaya.com/2026/07/mura-house-menu-unico-hotel-riviera-maya.pdf',intro:'Japanese and Thai, with a sushi bar and teppanyaki grills (about 8 seats at each of 2 grills). Ask for teppanyaki by name when you book.',picks:[['s','Sunny','Edamame and som tam, sashimi trio, then the steamed fish or pad thai (tamarind)'],['a','Aamir','Crunchy roll and gyozas, then rock shrimp or beef teriyaki'],['b','Share','Teppanyaki at the grill, or the salmon karaage roll and tom kha']],
+ d:`Starters|Spicy edamame|Soybeans in the pod with soy, garlic and chile. Pop the beans out with your teeth.|veg|vegan spicy light|s
+Starters|Som tam|Thai green papaya salad: crunchy, sour, spicy, with peanuts.|salad|spicy light|s
+Starters|Spinach salad with miso shrimp|Baby spinach, sesame shrimp, parmesan and truffle dressing.|salad|sea light|
+Starters|Salmon tartare with tobiko|Raw salmon with avocado, crunchy fish roe and wonton crisps.|fish|sea raw|
+Starters|Gyozas|Pan-fried dumplings filled with shrimp and pork.|bread|pork sea|a
+Starters|Pork belly bao|A soft steamed bun with pork belly, cucumber and wasabi dressing.|bread|pork|
+Starters|Spring rolls|Crispy rolls with shiitake, vegetables and noodles, and sweet chili sauce.|bread|veg|a
+Starters|Vietnamese beef roll|Beef and vegetables wrapped in cabbage leaves.|steak|light|
+Starters|Fried rice bites|Crispy rice topped with avocado, fish, shrimp and crab.|sushi|sea|
+Soups|Tom kha|Thai coconut soup with ginger and lime leaf, chicken or shrimp.|soup|sea|b
+Soups|Miso soup|Light broth with tofu and seaweed.|soup|vegan light|s
+Soups|Ramen|Pork and chicken broth, noodles, pork loin and a marinated egg.|soup|pork rich|
+Sushi bar|Salmon karaage roll|Fried salmon and avocado inside, fresh salmon on top, yuzu soy.|sushi|sea raw|b
+Sushi bar|Crunchy roll|Spicy tuna and avocado with tempura crunch and sweet eel sauce.|sushi|sea raw spicy|a
+Sushi bar|Shrimp karaage roll|Crispy shrimp and avocado, topped with white fish.|sushi|sea|a
+Sushi bar|Torched roll|Avocado roll wrapped in seared white fish with habanero mayo.|sushi|sea spicy|
+Sushi bar|Tempura roll|Crispy asparagus wrapped in fresh tuna, with miso sauce.|sushi|sea raw|
+Sushi bar|Vegetable roll|Tempura carrot, squash and asparagus.|sushi|veg|
+Sushi bar|Sashimi trio|Slices of raw salmon, tuna and shrimp with no rice. The lowest-carb choice.|fish|sea raw light gf|s
+Sushi bar|Vegan watermelon “sashimi”|Seared watermelon that eats like tuna, in citrus soy.|fruit|vegan light|s
+Sushi bar|Nigiri|Fish on pressed rice: mackerel, eel, octopus, shrimp, crab stick, salmon or tuna.|sushi|sea raw|
+Grill|Teppanyaki at the grill|A chef cooks in front of you on a flat-top grill, with a show. Request it when booking.|steak|share|b
+Grill|Yakitori skewers|Charcoal-grilled skewers: beef, hoisin chicken or miso-butter shrimp.|steak|light|
+Mains|Pad thai|Rice noodles with shrimp or chicken, egg, and tamarind-chile sauce. Sunny's tamarind fix.|pasta|sea|b
+Mains|Cantonese steamed fish|The catch steamed in a palm leaf with ginger, soy and greens. Very light.|fish|sea light|s
+Mains|Rock shrimp|Tempura shrimp in a creamy, spicy roe sauce.|shrimp|sea rich|a
+Mains|Beef teriyaki|Beef filet in a sweet soy glaze with steamed vegetables.|steak||a
+Mains|Kiowan green curry|Thai green coconut curry with shrimp and vegetables. Medium heat.|bowl|sea spicy|
+Mains|Rice with lobster|Fried rice with lobster, shiitake, pineapple and teriyaki.|bowl|sea|a
+Mains|Oriental pork ribs|Ribs braised in hoisin and sake.|steak|pork|
+Mains|Vegetable bowl|Mushrooms, bok choy and beansprouts over rice.|bowl|vegan light|
+Desserts|Japanese cheesecake|A fluffy, cloud-like cheesecake with green tea and ice cream.|cake|sweet|s
+Desserts|Sesame ice cream with brownie|Caramelized sesame ice cream with brownie and tahini.|ice|sweet|a
+Desserts|Oriental island|Cold coconut milk with lychee ice cream and cookie crumble.|ice|sweet|
+Desserts|Banana Thai|A banana dessert with rum ice cream.|ice|sweet|a`},
+ {id:'carisa',n:'Mi Carisa',meal:'Dinner',h:'6–11 PM',book:'Book early',cu:'Italian',u:'https://media.unicohotelrivieramaya.com/2026/10/mi-carisa-dinner-menu-unico.pdf',intro:'Italian in a romantic courtyard: wood-fired pizza, fresh pasta and the best filet at the resort.',picks:[['s','Sunny','Tomato soup with burrata, then salmon arrabbiata; lemon granita to finish'],['a','Aamir','Provolone in carrozza, then lasagne or the filetto; tiramisù'],['b','Share','Beef carpaccio and a funghi e tartufo pizza, then affogato']],
+ d:`Salads|Caprese|Tomato, mozzarella, olive oil and basil.|salad|veg light|s
+Salads|Pear and gorgonzola|Pear, arugula, creamy blue cheese and candied nuts.|salad|veg|
+Salads|Prosciutto salad|Greens, Italian cured ham, goat cheese and balsamic.|salad|pork|
+Salads|Romaine with parmesan|An Italian Caesar with anchovy toast.|salad|sea|
+Starters|Beef carpaccio|Paper-thin raw beef with arugula, parmesan and capers.|steak|raw light|b
+Starters|Provolone in carrozza|Fried cheese “sandwich” in egg batter with tomato sauce, like Italian mozzarella sticks.|bread|veg rich|a
+Starters|Calamari arrabbiata|Squid rings in spicy tomato sauce.|fish|sea spicy|
+Starters|Di pecora|Whipped ricotta and goat cheese with truffle honey, figs and walnuts on bread.|bread|veg|
+Soups|Tomato soup with burrata|With croutons and basil oil. Burrata is mozzarella with a creamy heart.|soup|veg|s
+Soups|Truffled mushroom cappuccino|A frothy mushroom soup with truffle.|soup|veg|
+Risotto|Seafood risotto|Creamy rice with mixed seafood, garlic and white wine.|bowl|sea|
+Risotto|Vegetable risotto|Broccoli, mushroom and spinach with truffle oil.|bowl|veg|
+Pasta|Spaghetti with shrimp in tomato sauce|Simple, bright and Italian.|pasta|sea|s
+Pasta|Lasagne bolognese|Layers of pasta, beef ragù and melted cheese.|pasta|rich|a
+Pasta|Tagliatelle ragù|Ribbons of pasta in a slow beef and red wine sauce.|pasta||a
+Pasta|Linguine with shrimp Alfredo|A creamy parmesan and butter sauce.|pasta|sea rich|
+Pasta|Pappardelle ai funghi|Wide homemade ribbons with mushroom ragù.|pasta|veg|
+Pasta|Carbonara|Spaghetti with parmesan cream and crispy guanciale (cured pork cheek).|pasta|pork rich|
+Pasta|Penne pomodoro|Tomato, basil, olive oil and parmesan.|pasta|veg|
+Mains|Filetto with mushroom crust|Beef tenderloin in a mushroom and mustard crust, with mash and Marsala sauce. The best filet at the resort.|steak||b
+Mains|Salmon arrabbiata|Seared salmon in spicy tomato with olive tapenade.|fish|sea spicy|s
+Mains|Breaded chicken with cheese|Like chicken parmigiana, with tomato pasta.|chicken|rich|a
+Mains|Braised lamb ossobuco|A lamb shank slow-braised and served on white wine risotto.|steak|rich|
+Pizza|Funghi e tartufo|Mushroom, truffle oil, mozzarella and parmesan, no tomato.|pizza|veg|b
+Pizza|Diavola|Tomato, mozzarella, spicy salami and chili peppers.|pizza|pork spicy|a
+Pizza|Pizza scampi|Pesto, garlic shrimp and cherry tomato.|pizza|sea|s
+Pizza|Margherita|Tomato, mozzarella and basil.|pizza|veg|
+Pizza|Pizza Mi Carisa|Mozzarella, arugula, grana padano and prosciutto.|pizza|pork|
+Pizza|Pepperoni|The classic.|pizza|pork|
+Pizza|Quattro formaggi|A white pizza with four cheeses.|pizza|veg rich|
+Pizza|Gluten-free veggie pizza|Tomato, mozzarella and arugula on a gluten-free base.|pizza|veg gf|
+Desserts|Tiramisù|Coffee-soaked sponge layered with mascarpone cream.|cake|sweet|a
+Desserts|Affogato|Vanilla ice cream “drowned” in hot espresso.|ice|sweet|b
+Desserts|Lemon granita with limoncello|An icy Sicilian lemon slush. The lightest dessert here.|ice|light|s
+Desserts|Passion fruit panna cotta|Silky set cream with a tart passion fruit top.|cake|sweet|s
+Desserts|Torta caprese|A rich chocolate cake from Capri.|cake|sweet|
+Desserts|Lemon meringue tart|Tart lemon under toasted Italian meringue.|cake|sweet|`},
+ {id:'avec',n:'Avec',meal:'Dinner',h:'6–11 PM',book:'Book early',cu:'French',u:'https://media.unicohotelrivieramaya.com/2026/10/avec-menu-unico-riviera-maya.pdf',intro:'Modern French fine dining, the most elegant night of the week. Dress up a little.',picks:[['s','Sunny','Seared scallop in saffron, then crispy-skin salmon; royal lemon cream'],['a','Aamir','Lobster cappuccino, then the 18-hour short rib; cocoa-hazelnut custard'],['b','Share','French onion soup and the vanilla crème brûlée']],
+ d:`Cold starters|Seared scallop in saffron|A sweet scallop in golden saffron sauce with crispy leek.|fish|sea light|s
+Cold starters|Avec salad with lobster|Greens with lemon dressing, goat cheese foam, lentils and lobster.|salad|sea light|s
+Cold starters|Dill-cured salmon|Like gravlax: thin cured salmon with a smoked eel cream.|fish|sea raw|
+Cold starters|Foie gras terrine|Rich duck liver pâté with apple, brioche and raspberry-pepper sauce. Very rich.|bread|rich|
+Hot starters|French onion soup|Caramelized onion broth under bread and melted gruyère.|soup|rich|b
+Hot starters|Lobster cappuccino|A frothy lobster bisque with truffle cream.|soup|sea rich|a
+Hot starters|Escargots|Snails in garlic and parsley butter. Mostly tastes of garlic butter.|fish|rich|
+Fish|Crispy-skin salmon|On a red wine and goat cheese risotto.|fish|sea|s
+Fish|White fish with Pernod and fennel|Gently cooked fish with lobster sauce and black gnocchi. A light anise flavour.|fish|sea|
+Fish|Seafood cocotte|Shrimp, scallop, octopus, lobster and soft-shell crab in Chardonnay sauce.|fish|sea|
+Fish|Kataifi shrimp|Honey-cardamom shrimp wrapped in crispy shredded pastry, with green curry sauce.|shrimp|sea|a
+Meat|18-hour short rib with foie gras foam|Fall-apart beef braised in red wine, with mash.|steak|rich|a
+Meat|Wellington filet|Filet in puff pastry with mushrooms and serrano ham, truffle jus. It comes medium.|steak|pork rich|a
+Meat|Duck à l'orange|Duck breast with orange and Grand Marnier sauce. Sweet and tangy.|chicken||
+Meat|Beef bourguignon Napoleon and lamb ribs|French red wine beef stew layered with potato, plus lamb ribs.|steak|rich|
+Meat|Normandy pork belly|Beer and cider pork belly with honey and mustard.|steak|pork|
+Vegetarian|Smoked cauliflower with beet hummus|Herby smoked cauliflower with crispy lentil sprouts.|veg|vegan light|s
+Vegetarian|Miso butter lettuce hearts|Braised lettuce with black garlic purée and red onion.|salad|veg|
+Vegetarian|Endive tatin|A caramelized upside-down endive tart.|cake|vegan|
+Vegetarian|Carrot and asparagus terrine|With seaweed and a silky curry cream.|veg|veg|
+Desserts|Vanilla crème brûlée|Silky custard under a crackly burnt-sugar top.|cake|sweet|b
+Desserts|Royal lemon cream|Lemon cream with cardamom shortbread and meringue.|cake|sweet|s
+Desserts|Cocoa-hazelnut custard|With blackberry ice cream.|cake|sweet|a
+Desserts|Fine apple tart|A thin caramelized apple tart.|cake|sweet|
+Desserts|Pear mille-feuille with sorbet|Crisp pastry layers with pear sorbet.|cake|sweet|`},
+ {id:'inez',n:'Inez Cafe',meal:'All day',h:'6 AM–midnight',book:'Walk in',cu:'cafe',u:'https://media.unicohotelrivieramaya.com/2026/10/menu-cafe-inez-unico-riviera-maya.pdf',intro:'Coffee, smoothies, light bites and Mexican pastries all day. Breakfast items run until noon.',picks:[['s','Sunny','Celery and apple smoothie with a smoked salmon crostini'],['a','Aamir','Mexican mocha and a concha'],['b','Share','Espresso before the pool, and pan dulce to share']],
+ d:`Coffee and tea|Espresso, americano, latte, cappuccino|Freshly ground coffee.|coffee||b
+Coffee and tea|Mexican mocha|Chocolate and cinnamon mocha.|coffee|sweet|a
+Coffee and tea|Frappes|Iced blended mocha or latte.|coffee|sweet|a
+Coffee and tea|Teas and tisanes|Black tea, chamomile, apple chai, Earl Grey, rooibos, and the hibiscus-berry “México Lindo y Querido”.|coffee|vegan light|s
+Smoothies|Celery and apple|Green apple, celery, spinach, melon and lime.|fruit|vegan light|s
+Smoothies|Spinach and blueberry|Spinach, banana, blueberry, fig and coconut milk.|fruit|vegan|s
+Smoothies|Tropical|Banana, mango, orange, ginger and turmeric.|fruit|vegan|a
+Smoothies|Caribbean berry|Mixed berries, banana, peach and agave.|fruit|vegan sweet|a
+Smoothies|Banana and honey|Banana, cocoa, spinach and honey.|fruit|veg|
+Morning (until noon)|Crostinis|Small toasts: smoked salmon and avocado, serrano ham and goat cheese, or avocado mousse with an egg.|bread|light|s
+Morning (until noon)|Puddings|Overnight oats, chia and vanilla, cottage cheese with berries, or vanilla quinoa.|bowl|veg light|s
+Morning (until noon)|Fruit cup|Pineapple, papaya, kiwi, melon and berries with almonds.|fruit|vegan light|s
+All day|Paninis|Roast beef and swiss, smoked salmon, vegetarian portobello, or turkey ham and manchego.|bread||a
+All day|Vegan sandwiches|Mediterranean (avocado, pesto), portobello, or roasted pineapple and poblano on oat bread.|bread|vegan|
+All day|Salads (from noon)|Green salad, Caesar with chicken, or Greek salad with quinoa and kale.|salad|light|s
+Sweet|Pan dulce|Conchas (sugar-shell buns), cuernos (Mexican croissants), donuts, muffins and chocolatines.|bread|sweet|a
+Sweet|Pastries|Rum baba, éclair, carrot cake, opera cake, macarons, brownie, pistachio frangipane.|cake|sweet|a
+Sweet|Mexican cookies|Oatmeal, coconut, chocolate chip and amaranth.|cake|sweet|`}];
+R.forEach(r=>{r.dishes=r.d.trim().split('\n').map((l,i)=>{const p=l.split('|');return{k:r.id+i,sec:p[0],n:p[1],w:p[2],ic:p[3],t:p[4]||'',pk:p[5]||''}})});
+const TAGL={pork:['t-w','Pork'],spicy:['t-a','Spicy'],sea:['','Seafood'],raw:['','Raw'],veg:['t-s','Vegetarian'],vegan:['t-s','Vegan'],light:['t-s','Light'],rich:['','Rich'],share:['t-b','To share'],gf:['','Gluten-free'],sweet:['','Sweet']};
+const MF=[['all','All dishes'],['pick','Our picks'],['s','Sunny'],['a','Aamir'],['nopork','No pork'],['light','Light'],['veg','Vegetarian'],['sea','Seafood'],['spicy','Spicy']];
+
+const BK=id=>RES.filter(x=>x.r===id);
+const bkLine=id=>BK(id).map(x=>`${DAYS[x.d][0]} ${DAYS[x.d][1].slice(4)}, ${x.t}`).join(' & ');
+let rsel=load('u-rsel',null),mfil='all',orders=load('u-order',{});
+if(!R.some(r=>r.id===rsel))rsel=(RES.find(x=>x.d>=Math.max(DI,0))||RES[0]).r;
+const STEAK=[
+ {t:'Best steak overall',w:'20°87° Grill',b:'Booked Tue Dec 15 and Sun Dec 20, 7:00 PM',d:'Rib eye from the charcoal and wood grill. You choose the cut, one side and one sauce.',o:'Say: “Rib eye término medio, con papas trufadas, chimichurri y bernesa aparte.” Start with the bone marrow.'},
+ {t:'Best Mexican-style steak',w:'Cueva Siete',b:'Booked Wed Dec 16, 7:00 PM',d:'Rib Eye Angus with roasted corn, cream cheese and cilantro chimichurri.',o:'Also great: Entraña Azteca (skirt steak) or tacos de costra.'},
+ {t:'Best filet',w:'Mi Carisa',b:'Booked Fri Dec 18, 7:00 PM',d:'Filetto in a mushroom and mustard crust, with mash and Marsala sauce.',o:'Start with the beef carpaccio.'},
+ {t:'Most dramatic',w:'Avec',b:'Booked Thu Dec 17, 7:00 PM and Mon Dec 21, 8:30 PM',d:'Wellington filet in puff pastry. It comes medium and contains serrano ham.',o:'Or the 18-hour short rib with foie gras foam.'},
+ {t:'Steak with a show',w:'Mura House',b:'Booked Sat Dec 19, 6:30 PM',d:'Teppanyaki: the chef cooks at your grill. Ask for it, because your booking is a regular table.',o:'On the menu: beef teriyaki (filet in sweet soy).'}];
+function renderSteak(){$('#steak').innerHTML=STEAK.map((s,i)=>`<div class="rung"><div class="no">${i+1}</div><div><h4>${s.t}: ${s.w}</h4><div class="tags"><span class="tag t-b">${s.b}</span></div><p>${s.d}</p><p class="mut">${s.o}</p></div></div>`).join('')}
+function dishOK(x){
+ if(mfil==='all')return true;if(mfil==='pick')return !!x.pk;
+ if(mfil==='s'||mfil==='a')return x.pk===mfil||x.pk==='b';
+ if(mfil==='nopork')return !has(x.t,'pork');
+ if(mfil==='veg')return has(x.t,'veg')||has(x.t,'vegan');
+ return has(x.t,mfil);
+}
+function renderMenus(){
+ $('#rpills').innerHTML=R.map(r=>{const b=BK(r.id).length;return `<button class="rp${b?' bk':''}" data-r="${r.id}" aria-pressed="${rsel===r.id}"><b>${esc(r.n)}</b><span>${b?'Booked '+BK(r.id).map(x=>DAYS[x.d][0]+' '+DAYS[x.d][1].slice(4)).join(' & '):r.meal+' · '+r.h}</span></button>`}).join('');
+ const r=R.find(x=>x.id===rsel)||R[0],list=r.dishes.filter(dishOK),secs=[...new Set(list.map(x=>x.sec))],ord=orders[r.id]||[],b=BK(r.id);
+ const pkL={s:['t-s','Sunny'],a:['t-a','Aamir'],b:['t-b','Both of you']};
+ $('#rbody').innerHTML=`<div class="card rhead"><div><h2>${esc(r.n)}</h2><div class="where">${r.meal} · ${r.h}</div><div class="tags">${b.length?b.map(x=>`<span class="tag t-b">Booked ${dayLabel(x.d)}, ${x.t}</span>`).join(''):`<span class="tag">${esc(r.book)}</span>`}<span class="tag">${r.dishes.length} dishes explained</span></div><p>${esc(r.intro)}</p><p><a href="${r.u}" target="_blank" rel="noopener">Official menu (PDF) ↗</a></p></div>
+  <div class="picks3">${r.picks.map(([k,who,t])=>`<div class="pk"><span class="tag ${k==='s'?'t-s':k==='a'?'t-a':'t-b'}">${who}</span> ${esc(t)}</div>`).join('')}</div></div>
+  <div class="chips" id="mfil" style="margin-top:14px">${MF.map(chip).join('')}</div>
+  ${secs.map(sn=>`<div class="secttl">${esc(sn)}</div><div class="grid">${list.filter(x=>x.sec===sn).map(x=>{const on=ord.includes(x.k);return `<article class="dish"><div class="ico">${ico(x.ic)}</div><div><h4>${esc(x.n)}</h4><div class="tags" style="margin:5px 0">${x.pk?`<span class="tag ${pkL[x.pk][0]}">★ ${pkL[x.pk][1]}</span>`:''}${x.t.split(' ').filter(t=>TAGL[t]).map(t=>`<span class="tag ${TAGL[t][0]}">${TAGL[t][1]}</span>`).join('')}</div><p>${esc(x.w)}</p><div class="acts"><button class="sm" data-add="${x.k}" aria-pressed="${on}">${on?'✓ Added':'+ Add'}</button><a class="sm" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(x.n+' '+r.cu+' dish')}" target="_blank" rel="noopener">Photos ↗</a></div></div></article>`}).join('')}</div>`).join('')||'<p class="mut">Nothing matches this filter here.</p>'}`;
+ press('#mfil',mfil);
+ renderTray();
+}
+function renderTray(){
+ const r=R.find(x=>x.id===rsel)||R[0],ord=(orders[r.id]||[]).map(k=>r.dishes.find(x=>x.k===k)).filter(Boolean),t=$('#tray');
+ t.hidden=!ord.length;if(!ord.length)return;
+ t.innerHTML=`<div class="tl"><b>${ord.length} ${ord.length===1?'dish':'dishes'} at ${esc(r.n)}</b><span>${ord.map(x=>esc(x.n)).join(' · ')}</span></div><div class="tbig" id="tbig" hidden>“Para nosotros, por favor: ${esc(ord.map(x=>x.n).join(', '))}.”</div><div class="btns"><button class="btn" id="t-show">Show the waiter</button><button class="btn alt" id="t-clear">Clear</button></div>`;
+ $('#t-show').onclick=e=>{const g=$('#tbig');g.hidden=!g.hidden;e.currentTarget.textContent=g.hidden?'Show the waiter':'Smaller'};
+ $('#t-clear').onclick=()=>{orders[r.id]=[];save('u-order',orders);renderMenus()};
+}
+function bindMenus(){
+ $('#rpills').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;rsel=b.dataset.r;save('u-rsel',rsel);mfil='all';renderMenus();$('#rbody').scrollIntoView({behavior:'smooth',block:'start'})};
+ $('#rbody').onclick=e=>{const f=e.target.closest('#mfil [data-v]'),a=e.target.closest('[data-add]');
+  if(f){mfil=f.dataset.v;renderMenus();return}
+  if(a){const o=orders[rsel]||[],k=a.dataset.add,on=!o.includes(k);orders[rsel]=on?[...o,k]:o.filter(x=>x!==k);save('u-order',orders);a.setAttribute('aria-pressed',on);a.textContent=on?'✓ Added':'+ Add';renderTray()}};
+}
+
+/* DON'T MISS */
+const MISS=[
+ ['eat','Steak night at the 20°87° Grill','The best steak on the resort, over charcoal and wood.','Booked: Tue Dec 15 and Sun Dec 20 at 7:00 PM. Rib eye, bone marrow, truffle fries.','Dinner'],
+ ['eat','Dinner at Cueva Siete','Guests call it the favourite restaurant: modern Mexican in a cave-like cellar.','Booked: Wed Dec 16 at 7:00 PM. Order the tacos de costra and the churro.','Dinner'],
+ ['drink','The flaming Mayan coffee','Coffee with Xtabentún, set alight at your table.','Ask for it after dessert at Cueva Siete, and film it.','After dinner'],
+ ['eat','Teppanyaki at Mura House','A chef-cooked show at the grill.','Your Mura House table is Sat Dec 19 at 6:30 PM. Ask the pre-arrival team or your Local Host to seat you at the teppanyaki grill; seats are limited.','Dinner'],
+ ['drink','Palmera Lounge live music','The best nightlife here: Cuban room, cigars, live music.','Thu–Sat 7 PM–2 AM (your Dec 17, 18, 19). Order a Hemingway Daiquiri.','Night'],
+ ['do','Paint your welcome hats','Two straw hats are in your room to keep, and hand-painting them is free.','Ask your Local Host which day the hat workshop runs (a 2022 report said Wednesdays 11–5 on the lawn). Go early so you wear them all week.','Day'],
+ ['do','Your terrace tub at sunset','Your Alcoba Ocean View room has an outdoor whirlpool tub on the terrace, big enough for two.','Message your Local Host to have it prepared for when you get back from dinner or the pool.','Evening'],
+ ['drink','Mezcal night at Bar Balam','The signature bar. Let a bartender build you something.','Open 9 AM–midnight. Reviewers name Alberto and Mateo here.','Evening'],
+ ['drink','The Legendary welcome mocktail','One guest called it the best drink of their week.','Ask for it at check-in or at any bar.','Any time'],
+ ['do','Mexican cooking class','A hands-on class at Cueva Siete.','Tue–Sat 2 PM, $50 per person. Book through your Local Host.','Afternoon'],
+ ['do','Sunrise on the beach','The beach faces east, so the sun comes up over the sea.','About 7:15 AM. Coffee from Inez (opens 6 AM) on the way.','Morning'],
+ ['do','La Escondida, the quiet pool','The calmest pool, with a hydro pool and its own drinks service.','10 AM–6 PM. Arrive early for loungers.','Day'],
+ ['eat','Breakfast at Mi Carisa','The calm, order-from-a-menu breakfast.','7–11 AM. Try chilaquiles verdes or huevos motuleños.','Morning'],
+ ['eat','An ice cream cone at 20°87°','A small free treat guests mention.','Ask at the 20°87° pool area in the afternoon.','Afternoon'],
+ ['do','Mixology class','Learn to make the drinks you love.','$25 per person, Palmera Lounge. Ask which day.','Afternoon'],
+ ['do','Tequila and mezcal tasting','A guided tasting at La Botella.','$165 per couple (seen Dec 5). Book through your Local Host.','Evening'],
+ ['out','Snorkel with sea turtles at Akumal Bay','Green sea turtles feed in the bay, about 7 minutes away.','Go before 9 AM with a registered guide; life jackets are required in the turtle zone.','Morning'],
+ ['out','Swim in a cenote','Crystal-clear freshwater pools in the jungle.','Cenote Azul or Cristalino, about 15–20 minutes north by taxi. Cash, about 150–200 pesos each.','Morning']];
+
+const MCAT=[['all','All'],['eat','Eat'],['drink','Drink'],['do','Resort'],['out','Off-site']];
+let mcat='all';const DM=load('u-dm2',{});
+function ringHTML(){const dm=DM,n=MISS.filter((m,i)=>dm[i]).length,p=n/MISS.length,C=2*Math.PI*30;
+ return `<svg viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="30" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="38" cy="38" r="30" fill="none" stroke="var(--gold)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(C*p).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 38 38)"/></svg><div><h3>${n} of ${MISS.length} done</h3><p class="mut">${n===0?'Tick each one as you do it.':n===MISS.length?'You did it all.':'Keep going.'}</p></div>`}
+function renderMiss(){
+ const dm=DM;
+ $('#mring').innerHTML=ringHTML();press('#mf',mcat);
+ $('#miss').innerHTML=MISS.map((m,i)=>[m,i]).filter(([m])=>mcat==='all'||m[0]===mcat).map(([m,i])=>`<label class="card mcard${dm[i]?' done':''}"><input type="checkbox" data-i="${i}"${dm[i]?' checked':''}><div><div class="tags" style="margin-top:0"><span class="tag t-b">${{eat:'Eat',drink:'Drink',do:'Resort',out:'Off-site'}[m[0]]}</span><span class="tag">${m[4]}</span></div><h3>${esc(m[1])}</h3><p>${esc(m[2])}</p><p class="mut"><b>How:</b> ${esc(m[3])}</p></div></label>`).join('');
+}
+function bindMiss(){
+ $('#mf').innerHTML=MCAT.map(opt).join('');
+ $('#mf').onclick=e=>{const b=e.target.closest('[data-v]');if(b){mcat=b.dataset.v;renderMiss()}};
+ $('#miss').onchange=e=>{const i=e.target.dataset.i;if(i==null)return;DM[i]=e.target.checked;save('u-dm2',DM);e.target.closest('.mcard').classList.toggle('done',e.target.checked);$('#mring').innerHTML=ringHTML()};
+}
+
+/* INSIDER */
+const T1=[
+ ['h','Download the Unico Hotel Collections app (the name the pre-arrival team gave). It has menus, the daily activities and resort info.'],
+ ['h','Your dinners are booked. To change one, reply to the pre-arrival email; the booking site can’t change or cancel. Arrive 10 minutes early; tables are held for 10 minutes.'],
+ ['h','Your Local Host is your concierge on WhatsApp: dinner bookings, spa, tours, late checkout, the pillow menu, and having your terrace tub prepared.'],
+ ['g','Ask your Local Host to stock your minibar with favourites. One guest asked for tequila, rosé and sparkling water.'],
+ ['g','Expect a membership or sales pitch at check-in. Decide beforehand, then say “No, gracias” kindly and keep going.'],
+ ['h','A $100 per night hold goes on your card at check-in and is released at checkout.'],
+ ['g','Spa resort credit has a 35% service fee on what you redeem (older reviews say 25%). A treatment listed at $200 costs about $70 out of pocket. Book 24–48 hours ahead.'],
+ ['g','Off-resort tours often cost less booked independently than through the resort tour desk. Compare before you book.'],
+ ['h','Your confirmations say the dress code is formal-casual: sleeved shirts and closed shoes, no swimwear.']];
+const T2=[
+ ['h','Filming and photos are fine anywhere, as long as other guests aren’t disturbed (Guest Experience, Dec 7).'],
+ ['g','Pools: La Escondida is the quiet one (10 AM–6 PM, hydro pool). La Única is warm and lively (8 AM–8 PM, snack bar). The 20°87° pool has a swim-up bar and a DJ (10 AM–7 PM).'],
+ ['g','Loungers: arrive around 8 AM and leave a book or hat. Bali beds can be rented for an extra fee; ask your Local Host.'],
+ ['g','The beach is small, narrow and rocky in places, so bring water shoes. Sargassum seaweed can appear in some seasons.'],
+ ['g',"Swimming in the sea: sources disagree. One guide says hotel rules don't allow entering the ocean from this beach; another says it's sometimes possible. Ask at check-in and follow the flags."],
+ ['h','Room service runs 24 hours. Guests have ordered a cheeseburger at 5 AM through the app.'],
+ ['g','Kayaks, paddleboards and snorkelling are free when the sea allows. Motorised water sports and scuba cost extra.'],
+ ['g','Ask for spirits by brand name or you get the house pour. Reviewers say the house wine is weak; La Botella has better bottles at extra cost.'],
+ ['g',"You choose a room scent and soaps at check-in, and there's a pillow menu."],
+ ['g','Nightlife is quiet. Palmera Lounge (Thu–Sat) and Bar Balam are where the evenings are.'],
+ ['g','Bartenders reviewers name: Alberto and Mateo (Bar Balam), Ricardo (pool bar), Cesar (main bar). Reviews span several years.']];
+const EV=[
+ ['DJ by the pool','20°87° Pool','Daily 10 AM–7 PM','Included',1],
+ ['Live music, Cuban cocktails, cigar lounge','Palmera Lounge','Thu–Sat 7 PM–2 AM','Included',1],
+ ['Signature cocktails','Bar Balam','Daily 9 AM–midnight','Included',1],
+ ['Wine with the sommelier','La Botella','Daily 3–11 PM','Premium bottles extra',1],
+ ['Mexican cooking class','Cueva Siete','Tue–Sat 2 PM','$50 per person',1],
+ ['Mixology class','Palmera Lounge','Check the app','$25 per person',1],
+ ['Brunch & Bubbles with Moët','Your room','Book ahead','$145 per couple',1],
+ ['Romantic dinner under the stars','La Escondida Pool','Book ahead','$280 per couple',1],
+ ['Spa hydrotherapy circuit','UNICO Spa','8 AM–6 PM','Extra, or on resort credit',1],
+ ['Tequila and mezcal tasting','La Botella','Check the app','$165 per couple',0],
+ ['Hat painting workshop','Main lawn','Check the app','Included',0],
+ ['Yoga, Pilates, spinning','Fitness center (gym 24 h)','Check the app','Included',0],
+ ['Dance and salsa lessons','Check the app','Check the app','Included',0],
+ ['Silent party','Check the app','Check the app','Included',0],
+ ['Mayan ceremony','Check the app','Check the app','Included',0],
+ ['Movie night, bingo, lotería','Pop-up','Not every week','Included',0]];
+const TRIPS=[
+ ['Akumal Bay sea turtles','7 min south by taxi','Half a morning','Guided snorkel fee, plus taxi','Green sea turtles graze on seagrass in the bay. The turtle area is protected, so go with a registered guide and a life jacket. Go before 9 AM, ahead of the crowds.'],
+ ['Yal-Ku lagoon','10 min by taxi (north end of Akumal)','2–3 hours','Entry fee, cash','A calm lagoon where fresh water meets the sea, full of fish. Easy snorkelling, no boats. Reef-safe sunscreen only.'],
+ ['Cenote Azul and Cenote Cristalino','15–20 min north on Highway 307','2–3 hours','About 150–200 pesos each, cash','Open-air cenotes beside the highway, with jumping rocks and clear water. Go early on a weekday. No sunscreen in the water.'],
+ ['Jardín del Edén cenote','About 20 min north','2–3 hours','About 200 pesos, cash only','A big open cenote with a cliff jump and divers below. Pay at the booth by the highway.'],
+ ['Xpu-Ha beach','5–10 min by taxi','Afternoon','Free beach; beach clubs charge','A wide, soft-sand beach nearby, a good escape from the resort’s small beach.'],
+ ['Tulum ruins and town','35–45 min south','Half day','Site entry plus taxi or tour','Mayan ruins on a cliff above turquoise water. Arrive at opening to beat the heat and crowds, then lunch in Tulum town.'],
+ ['Playa del Carmen, 5th Avenue','About 30 min north','Evening','Taxi both ways (agree the price first)','Shops, bars and street life. Taxis add up, so one trip is usually enough.'],
+ ['Chichén Itzá','About 2.5 h each way','Full day','Organised tour','The famous pyramid. A long day; book a tour with an early start and a cenote stop.']];
+
+const SRCS=[['UNICO dining page (hours, menus)','https://www.unicohotelrivieramaya.com/dining-at-unico'],['UNICO lounges and bars','https://www.unicohotelrivieramaya.com/lounges-and-bars'],['UNICO culinary experiences (class prices)','https://www.unicohotelrivieramaya.com/culinary-experiences'],['UNICO activities','https://www.unicohotelrivieramaya.com/activities'],['UNICO Alcoba Ocean View room','https://www.unicohotelrivieramaya.com/rooms/alcoba-ocean-view'],['Mi Carisa breakfast menu','https://media.unicohotelrivieramaya.com/2026/10/mi-carisa-breakfast-menu-unico.pdf'],['20°87° lunch menu','https://media.unicohotelrivieramaya.com/2026/10/lunch-menu-2087-restaurant.pdf'],['20°87° dinner menu, Aug 2026','https://media.unicohotelrivieramaya.com/2026/08/restaurant-2087-dinner-menu-unico-hotel-riviera-maya.pdf'],['Cueva Siete menu, Jul 2026','https://media.unicohotelrivieramaya.com/2026/10/menu-cueva-siete-unico-riviera-maya.pdf'],['Mi Carisa dinner menu','https://media.unicohotelrivieramaya.com/2026/10/mi-carisa-dinner-menu-unico.pdf'],['Avec menu, Oct 2026','https://media.unicohotelrivieramaya.com/2026/10/avec-menu-unico-riviera-maya.pdf'],['Mura House menu, Jul 2026','https://media.unicohotelrivieramaya.com/2026/07/mura-house-menu-unico-hotel-riviera-maya.pdf'],['Inez Cafe menu','https://media.unicohotelrivieramaya.com/2026/10/menu-cafe-inez-unico-riviera-maya.pdf'],['All-Inclusive Guide review (updated Dec 2026)','https://all-inclusive-guide.com/resorts/unico-2087-riviera-maya/'],['Evyssa Vacations review (Mar 2025)','https://www.evyssavacations.com/article/lets-talk-about-unico-20deg87deg-in-the-riviera-maya'],['The Luxury Travel Girl guide (Sep 2025)','https://www.theluxurytravelgirl.com/post/unico-20-87all-inclusive-resort-hotel-riviera-maya-everything-you-need-to-know'],['VIP Vacations tips (Sep 2022)','https://www.vacationsbyvip.com/6-tips-to-making-the-most-of-your-unico-20%CB%9A87%CB%9A-all-inclusive-vacation/'],['Tripadvisor bar and lounge reviews','https://www.tripadvisor.com/Hotel_Feature-g499445-d11775703-zft9166-Unico_Hotel_Riviera_Maya.html'],['Cenote prices (Boundless Roads, 2026)','https://www.boundlessroads.com/riviera-maya-cenotes/']];
+
+const LINKS=[['Personalize your stay (your answers were received Dec 10)','https://www.unicohotelrivieramaya.com/personalize-your-stay'],['Restaurants and menus','https://www.unicohotelrivieramaya.com/dining-at-unico'],['Creator program application (the hotel’s corporate office reviews it)','https://aic-hotel-group-creator.creatoriq.com/connect/#welcome']];
+function renderGuide(){
+ const S={h:['h','Hotel'],g:['g','Guests and guides']};
+ $('#tips1').innerHTML=T1.map(([s,t])=>`<li>${esc(t)}<span class="src ${S[s][0]}">${S[s][1]}</span></li>`).join('');
+ $('#tips2').innerHTML=T2.map(([s,t])=>`<li>${esc(t)}<span class="src ${S[s][0]}">${S[s][1]}</span></li>`).join('');
+ $('#ev').innerHTML=EV.map(e=>`<tr><td><b>${e[0]}</b></td><td>${e[1]}</td><td>${e[2]}</td><td>${e[3]}</td><td>${e[4]?'<span class="ok">Posted by hotel</span>':'<span class="ask">Check the app</span>'}</td></tr>`).join('');
+ $('#trips').innerHTML=TRIPS.map(t=>`<div class="card trip"><h3>${esc(t[0])}</h3><p>${esc(t[4])}</p><dl><dt>Getting there</dt><dd>${esc(t[1])}</dd><dt>Time</dt><dd>${esc(t[2])}</dd><dt>Cost</dt><dd>${esc(t[3])}</dd></dl></div>`).join('');
+ $('#links').innerHTML=LINKS.map(([t,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('');
+ $('#src').innerHTML=SRCS.map(([t,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${t}</a></li>`).join('');
+}
+
+/* WEATHER */
+const WX0={updated:'2026-12-10T21:00:00Z',source:'Open-Meteo',days:[
+ {date:'2026-12-15',code:53,hi:26.7,lo:18.8,pop:52,sum:1.5},{date:'2026-12-16',code:3,hi:26.1,lo:18.3,pop:8,sum:0},
+ {date:'2026-12-17',code:2,hi:26.7,lo:18.5,pop:24,sum:0},{date:'2026-12-18',code:3,hi:25.7,lo:19.6,pop:16,sum:0},
+ {date:'2026-12-19',code:3,hi:26.3,lo:19.5,pop:22,sum:0},{date:'2026-12-20',code:51,hi:28.3,lo:21.9,pop:30,sum:2.4},
+ {date:'2026-12-21',code:3,hi:28.2,lo:20.4,pop:28,sum:0},{date:'2026-12-22',code:3,hi:27.7,lo:19.6,pop:22,sum:0}]};
+const WMO={0:'Clear and sunny',1:'Mainly sunny',2:'Sun and clouds',3:'Cloudy',45:'Fog',48:'Fog',51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',56:'Drizzle',57:'Drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',66:'Rain',67:'Rain',80:'Light showers',81:'Showers',82:'Heavy showers',95:'Thunderstorms',96:'Thunderstorms',99:'Thunderstorms'};
+const fixDay=d=>{const x=Object.assign({},d);if(!x.cond)x.cond=WMO[x.code]||'Mixed';if(x.mm==null){const m=+x.sum||0;x.mm=m<=0?'':m<1?'under 1':'about '+Math.round(m)}return x};
+const fixWx=v=>Object.assign({},v,{days:v.days.map(fixDay)});
+let NOW=null,LIVE=false;
+async function liveWx(){
+ const u='https://api.open-meteo.com/v1/forecast?latitude=20.47&longitude=-87.27&timezone=America%2FCancun&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum&start_date=2026-12-15&end_date=2026-12-22';
+ const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),8000);
+ try{const r=await fetch(u,{signal:ctl.signal});if(!r.ok)return null;const j=await r.json(),d=j.daily;if(!d||!Array.isArray(d.time))return null;
+  const days=d.time.map((t,i)=>({date:t,code:d.weather_code[i],hi:d.temperature_2m_max[i],lo:d.temperature_2m_min[i],pop:d.precipitation_probability_max[i]??0,sum:d.precipitation_sum[i]})).filter(x=>isFinite(x.hi)&&isFinite(x.lo));
+  if(j.current&&isFinite(j.current.temperature_2m))NOW={t:j.current.temperature_2m,c:WMO[j.current.weather_code]||''};
+  return days.length?{updated:new Date().toISOString(),source:'Open-Meteo, live',days}:null}catch(e){return null}finally{clearTimeout(tm)}}
+
+let WX=fixWx(WX0),unit=load('u-unit','F');
+const okWx=v=>v&&Array.isArray(v.days)&&v.days.length>0&&v.days.every(d=>d&&typeof d.date==='string'&&isFinite(d.hi)&&isFinite(d.lo)&&isFinite(d.pop));
+const tF=c=>unit==='F'?Math.round(c*9/5+32)+'°':Math.round(c)+'°';
+function sunTimes(y,m,d){
+ const rad=Math.PI/180,lat=20.47,lng=-87.27,tz=-5,lh=lng/15;
+ const N=Math.floor(275*m/9)-Math.floor((m+9)/12)*(1+Math.floor((y-4*Math.floor(y/4)+2)/3))+d-30;
+ const calc=rise=>{const t=N+((rise?6:18)-lh)/24,M=0.9856*t-3.289;let L=(M+1.916*Math.sin(M*rad)+0.02*Math.sin(2*M*rad)+282.634+360)%360;
+  let RA=(Math.atan(0.91764*Math.tan(L*rad))/rad+360)%360;RA=(RA+Math.floor(L/90)*90-Math.floor(RA/90)*90)/15;
+  const sD=0.39782*Math.sin(L*rad),cD=Math.cos(Math.asin(sD)),cH=(Math.cos(90.833*rad)-sD*Math.sin(lat*rad))/(cD*Math.cos(lat*rad));
+  const H=(rise?360-Math.acos(cH)/rad:Math.acos(cH)/rad)/15,T=H+RA-0.06571*t-6.622;return ((T-lh+tz)%24+48)%24};
+ return [calc(true),calc(false)];
+}
+const hm=h=>{let H=Math.floor(h),M=Math.round((h-H)*60);if(M===60){H++;M=0}return (((H+11)%12)+1)+':'+String(M).padStart(2,'0')+(H>=12?' PM':' AM')};
+const CLOUD='<path d="M13 35h22a7.5 7.5 0 0 0 0-15 10.5 10.5 0 0 0-20-2.5A8.5 8.5 0 0 0 13 35z" fill="var(--surf)" stroke="var(--edge)" stroke-width="2.2" stroke-linejoin="round"/>';
+const SUN=(x,y,r)=>`<g stroke="#d9a94a" stroke-width="2.2" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>{const c=Math.cos(a*Math.PI/180),s=Math.sin(a*Math.PI/180);return `<path d="M${(x+c*(r+3)).toFixed(1)} ${(y+s*(r+3)).toFixed(1)}L${(x+c*(r+7)).toFixed(1)} ${(y+s*(r+7)).toFixed(1)}"/>`}).join('')}</g><circle cx="${x}" cy="${y}" r="${r}" fill="#e9bf5f"/>`;
+function wIcon(c){c=String(c).toLowerCase();let s;
+ if(/thunder|storm/.test(c))s=CLOUD+'<path d="M25 33l-4 7h5l-3 6" fill="none" stroke="#d9a94a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
+ else if(/rain|shower|drizzle/.test(c))s=(/chance|mix|break|partly/.test(c)?SUN(16,15,6):'')+CLOUD+'<g stroke="var(--sea)" stroke-width="2.4" stroke-linecap="round"><path d="M18 39l-2 5"/><path d="M26 39l-2 5"/><path d="M34 39l-2 5"/></g>';
+ else if(/mainly sunny|^sunny|clear/.test(c))s=SUN(24,24,9);
+ else if(/break|mix|partly|few/.test(c))s=SUN(17,17,7)+CLOUD;
+ else s=CLOUD;
+ return `<svg viewBox="0 0 48 48" aria-hidden="true">${s}</svg>`}
+const OUTD={3:'the Akumal turtle snorkel',5:'the cenote trip'};
+function tipFor(i,x,days){
+ const p=+x.pop,r=dinnerOf(i);
+ let t=p>=70?'Showers likely. Keep beach plans loose; the spa, a class or a long lunch make good backups.':p>=40?'A passing shower is possible. Keep a backup for the beach.':'Good pool and beach day. The sun is strong even through clouds.';
+ if(OUTD[i]&&p>=60){let best=-1;for(let j=1;j<=6;j++){if(j!==i&&days[j]&&(best<0||+days[j].pop<+days[best].pop))best=j}if(best>=0)t+=` Your plan has ${OUTD[i]} today; ${dayLabel(best)} looks drier (${days[best].pop}% rain).`}
+ if(r)t+=` Dinner: ${RN[r.r]} at ${r.t}${p>=60?'; bring a light layer':''}.`;
+ if(i===7)t+=' Flight home at 6:05 PM.';
+ return t;
+}
+function renderWeather(){
+ press('#unit',unit);
+ let up='';try{up=new Date(WX.updated).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/Chicago'})+' (Chicago time)'}catch(e){up=String(WX.updated||'')}
+ $('#wxup').textContent=(NOW?`Right now at the resort: ${tF(NOW.t)}${NOW.c?', '+NOW.c.toLowerCase():''}. `:'')+(LIVE?`Live forecast from Open-Meteo, loaded ${up}.`:`Forecast from ${WX.source||'the latest forecast'}, updated ${up}.`);
+ $('#wxnote').firstChild.textContent=LIVE?'This forecast loads fresh every time you open the page. Forecasts more than a few days out still change a lot. For hour-by-hour detail, open ':'Forecasts more than a few days out change a lot; this one refreshes every morning. For hour-by-hour detail, open ';
+ const days=DAYS.map((_,i)=>WX.days.find(x=>x.date===`2026-12-${15+i}`)||null),have=days.map((x,i)=>[x,i]).filter(([x])=>x);
+ if(have.length){
+  const his=have.map(([x])=>+x.hi),los=have.map(([x])=>+x.lo);
+  const wet=have.reduce((a,b)=>+b[0].pop>+a[0].pop?b:a),dry=have.reduce((a,b)=>+b[0].pop<+a[0].pop?b:a);
+  const rng=(a,b)=>tF(a)===tF(b)?tF(a):tF(a)+'–'+tF(b);
+  $('#wxsum').innerHTML=`<div><small>Daytime highs</small><b>${rng(Math.min(...his),Math.max(...his))}</b></div><div><small>Nights</small><b>${rng(Math.min(...los),Math.max(...los))}</b></div><div><small>Wettest day</small><b>${DAYS[wet[1]][0]} ${15+wet[1]}</b><small>${+wet[0].pop}% chance of rain</small></div><div><small>Driest day</small><b>${DAYS[dry[1]][0]} ${15+dry[1]}</b><small>${+dry[0].pop}% chance of rain</small></div><div><small>Sea, typical</small><b>${tF(27)}</b><small>Warm enough every day</small></div>`;
+ }else $('#wxsum').innerHTML='';
+ $('#wxdays').innerHTML=DAYS.map(([w],i)=>{const x=days[i],[sr,ss]=sunTimes(2026,12,15+i),sun=`Sunrise ${hm(sr)} · Sunset ${hm(ss)}`;
+  if(!x)return `<div class="card wx"><span class="dd"><small>${w}</small><b>${15+i}</b></span><span class="wxi">${wIcon('cloudy')}</span><span class="wxc"><b>No forecast yet</b><span>${sun}</span></span><span></span></div>`;
+  const pop=Math.max(0,Math.min(100,+x.pop));
+  return `<div class="card wx${i===DI?' now':''}${i<DI?' past':''}"><span class="dd"><small>${w}</small><b>${15+i}</b></span><span class="wxi">${wIcon(x.cond)}</span><span class="wxc"><b>${esc(x.cond)}${i===DI?' · today':''}</b><span>${pop}% chance of rain${x.mm?' · '+esc(x.mm)+' mm':''}</span></span><span class="wxt"><b>${tF(+x.hi)}</b><span>${tF(+x.lo)}</span></span><div class="wxd"><span class="rainbar"><i style="width:${pop}%"></i></span><span>${x.night?'Night: '+esc(x.night).toLowerCase()+' · ':''}${sun}</span></div><div class="wxtip">${esc(tipFor(i,x,days))}</div></div>`}).join('');
+ const [sr0,ss0]=sunTimes(2026,12,15);
+ $('#wxclim').innerHTML=[`Warm and humid: highs around ${tF(28)}, nights around ${tF(21)}.`,`The sea stays about ${tF(27)}, warm enough to swim every day.`,'Rain usually comes as short showers, often in the afternoon or at night, and then clears. About 2.5 inches fall over the whole month.','“Nortes” (cold fronts from the north) can bring a breezy, cooler day or two and a choppy sea. Pack a light sweater for evenings.','The sun is strong even through clouds: reef-safe sunscreen and a hat.',`The sun rises over the sea around ${hm(sr0)} and sets around ${hm(ss0)}, so every dinner is after dark.`].map(t=>`<li>${esc(t)}</li>`).join('');
+}
+function bindWeather(){
+ $('#unit').innerHTML=[['F','°F'],['C','°C']].map(opt).join('');
+ $('#unit').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;unit=b.dataset.v;save('u-unit',unit);renderWeather()};
+ renderWeather();
+ (async()=>{const v=await liveWx();if(v&&okWx(v)){LIVE=true;WX=fixWx(v);renderWeather()}})();
+ (async()=>{try{if(!window.claude||typeof window.claude.use!=='function')return;const db=await window.claude.use('db');if(!db)return;
+  db.doc('weather/forecast').onSnapshot(sn=>{try{if(!LIVE&&sn&&sn.exists){const v=sn.data();if(okWx(v)){WX=fixWx(v);renderWeather()}}}catch(e){}},()=>{});
+ }catch(e){}})();
+}
+
+/* SHELL */
+const TABS=[['trip','Trip','<circle cx="12" cy="9.5" r="3.6"/><path d="M3 16c2-1.4 4-1.4 6 0s4 1.4 6 0 4-1.4 6 0M3 20c2-1.4 4-1.4 6 0s4 1.4 6 0 4-1.4 6 0"/>'],['weather','Weather','<circle cx="8.5" cy="8.5" r="3.2"/><path d="M8.5 2.5v1M2.5 8.5h1M4.3 4.3l.7.7M12.7 4.3l-.7.7"/><path d="M8 20h10.5a3.8 3.8 0 0 0 0-7.6 5.3 5.3 0 0 0-10-1.2A4.4 4.4 0 0 0 8 20z"/>'],['eat','Eat','<path d="M7 3v7M4.5 3v4.5a2.5 2.5 0 0 0 5 0V3M7 10v11M17.5 3c-2 2-2.8 5-2.8 8.5h2.8V21"/>'],['drinks','Drinks','<path d="M4 4h16l-8 9z"/><path d="M12 13v7M8 20h8M15 4l3-2"/>'],['must','Must-do','<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>'],['guide','Guide','<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>']];
+const ALIAS={bar:'drinks',us:'drinks',menus:'eat',miss:'must',insider:'guide',plan:'trip'};
+function go(k,keep){k=ALIAS[k]||k;if(!TABS.some(t=>t[0]===k))k='trip';TABS.forEach(([t])=>{$('#v-'+t).hidden=t!==k});$$('.tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===k)));try{history.replaceState(null,'','#'+k)}catch(e){}if(!keep)window.scrollTo(0,0)}
+$('#tabs').innerHTML=`<div class="tabsin" role="tablist">${TABS.map(([k,l,ic])=>`<button class="tab" role="tab" data-t="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span>${l}</span></button>`).join('')}</div>`;
+$('#tabs').onclick=e=>{const b=e.target.closest('.tab');if(b)go(b.dataset.t)};
+addEventListener('hashchange',()=>go(location.hash.slice(1),true));
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go-r]');if(g&&g.dataset.goR){rsel=g.dataset.goR;save('u-rsel',rsel);mfil='all';renderMenus();go('eat')}});
+$('#dsub').innerHTML=[['maker','Drink maker'],['picks','Our picks'],['lib','Library']].map(opt).join('');
+$('#dsub').onclick=e=>{const b=e.target.closest('[data-v]');if(b)setSub(b.dataset.v)};
+
+renderTrip();bindWeather();initMaker();renderPeople();bindLib();renderSteak();renderMenus();bindMenus();bindMiss();renderMiss();renderGuide();
+setSub(load('u-dsub','maker'));
+go(location.hash.slice(1)||'trip',true);
+}
+</script>
+</body>
+</html>
